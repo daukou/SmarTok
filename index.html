@@ -8,10 +8,10 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <!-- Google Fonts: Space Grotesk & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -38,15 +38,15 @@
             height: 100dvh;
             background-color: #0B0D12;
             color: #F8FAFC;
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             margin: 0;
             padding: 0;
             overflow: hidden;
             overscroll-behavior-y: none;
         }
 
-        code, pre, .font-mono {
-            font-family: 'JetBrains Mono', monospace;
+        h1, h2, h3, .font-heading {
+            font-family: 'Space Grotesk', sans-serif;
         }
 
         /* Vertical Snap Feed inside flex-1 container */
@@ -72,14 +72,6 @@
         }
         .topic-strip::-webkit-scrollbar {
             display: none;
-        }
-
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
         }
 
         /* 3D Flip Card (Mýtus vs. Realita) */
@@ -143,17 +135,17 @@
 
     <!-- ==================== 1. CLEAN TWO-ROW TOP HEADER (SHRINK-0) ==================== -->
     <header class="shrink-0 z-40 bg-[#0B0D12]/95 backdrop-blur-xl border-b border-white/[0.08]">
-        <!-- Row 1: Logo + Progress Indicator (1 / 20) + Auth/Profile -->
+        <!-- Row 1: Logo + Live Progress Badge (1 / 20) + Auth/Profile -->
         <div class="h-12 max-w-[540px] mx-auto px-3 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
                 <button onclick="switchMainView('feed'); resetFilters();" class="flex items-center gap-2 shrink-0">
                     <div class="w-7 h-7 rounded-xl bg-gradient-to-br from-[#6366F1] to-[#22D3EE] flex items-center justify-center shadow-md shadow-indigo-500/25">
                         <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
                     </div>
-                    <span class="font-extrabold text-base tracking-tight text-white">SmarTok</span>
+                    <span class="font-heading font-bold text-lg tracking-tight text-white">SmarTok</span>
                 </button>
 
-                <span id="header-progress-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-[#181C28] border border-white/[0.08] text-xs font-mono font-semibold text-[#22D3EE]">
+                <span id="header-progress-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-[#181C28] border border-white/[0.08] text-xs font-semibold text-[#22D3EE]">
                     1 / 20
                 </span>
             </div>
@@ -195,7 +187,7 @@
             <div class="max-w-[460px] mx-auto space-y-4 pb-6">
                 <div class="flex items-center justify-between gap-2">
                     <div>
-                        <h1 class="text-xl font-extrabold text-white">Knižnica</h1>
+                        <h1 class="text-xl font-bold text-white">Knižnica</h1>
                         <p class="text-xs text-slate-400">Uložené zaujímavosti a tvoje poznámky</p>
                     </div>
                     <div class="flex gap-1 bg-[#131620] p-1 rounded-xl border border-white/[0.08] shrink-0">
@@ -216,7 +208,7 @@
                 <!-- Account Banner -->
                 <div class="p-4 rounded-3xl bg-[#131620] border border-white/[0.08] flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
-                        <div id="inbox-avatar" class="w-11 h-11 rounded-2xl bg-indigo-500/20 text-[#818CF8] flex items-center justify-center text-lg font-extrabold shrink-0">?</div>
+                        <div id="inbox-avatar" class="w-11 h-11 rounded-2xl bg-indigo-500/20 text-[#818CF8] flex items-center justify-center text-lg font-bold shrink-0">?</div>
                         <div class="min-w-0">
                             <div id="inbox-name" class="font-bold text-sm text-white truncate">Neprihlásený hosť</div>
                             <div id="inbox-sub" class="text-xs text-slate-400 truncate">Prihlás sa pre prijímanie správ od priateľov</div>
@@ -229,7 +221,7 @@
 
                 <div class="flex items-center justify-between">
                     <div>
-                        <h2 class="text-lg font-extrabold text-white">Doručené</h2>
+                        <h2 class="text-lg font-bold text-white">Doručené</h2>
                         <p class="text-xs text-slate-400">Zaujímavosti, ktoré ti poslali priatelia</p>
                     </div>
                     <button id="btn-mark-read" onclick="markAllInboxRead()" class="hidden text-xs font-semibold text-[#22D3EE] hover:underline">
@@ -266,12 +258,39 @@
             <button onclick="switchMainView('inbox')" id="nav-inbox" class="relative flex flex-col items-center justify-center gap-1 py-1 text-slate-400 hover:text-slate-200 transition">
                 <div class="relative">
                     <i data-lucide="send" class="w-5 h-5"></i>
-                    <span id="nav-inbox-badge" class="hidden absolute -top-1.5 -right-2.5 px-1 min-w-[16px] h-[16px] rounded-full bg-[#22D3EE] text-[#0B0D12] text-[9px] font-extrabold flex items-center justify-center">0</span>
+                    <span id="nav-inbox-badge" class="hidden absolute -top-1.5 -right-2.5 px-1 min-w-[16px] h-[16px] rounded-full bg-[#22D3EE] text-[#0B0D12] text-[9px] font-bold flex items-center justify-center">0</span>
                 </div>
                 <span class="text-[11px] font-semibold">Doručené</span>
             </button>
         </div>
     </nav>
+
+    <!-- ==================== READER MODAL (FOR SAVED / INBOX STORIES) ==================== -->
+    <div id="modal-reader" class="hidden fixed inset-0 z-[65] flex items-center justify-center p-3 bg-black/80 backdrop-blur-sm"
+         onclick="if(event.target === this) closeModal('modal-reader')">
+        <div class="w-full max-w-[440px] max-h-[85dvh] bg-[#131620] border border-white/15 rounded-3xl p-5 flex flex-col justify-between shadow-2xl overflow-hidden">
+            <div class="flex items-start justify-between gap-2 pb-3 border-b border-white/[0.08] shrink-0">
+                <div>
+                    <span id="reader-cat" class="px-2.5 py-0.5 rounded-lg bg-indigo-500/15 text-[#818CF8] text-xs font-bold"></span>
+                    <h3 id="reader-title" class="text-xl font-bold text-white mt-2 leading-snug"></h3>
+                </div>
+                <button onclick="closeModal('modal-reader')" class="w-8 h-8 rounded-xl bg-[#181C28] flex items-center justify-center text-slate-400 hover:text-white shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="reader-body" class="overflow-y-auto py-4 space-y-3 text-base leading-relaxed text-slate-200">
+                <!-- Populated dynamically -->
+            </div>
+            <div class="pt-3 border-t border-white/[0.08] flex gap-2 shrink-0">
+                <button id="reader-jump-btn" class="flex-1 py-2.5 rounded-xl bg-[#6366F1] hover:bg-[#5558E6] text-white text-xs font-bold transition">
+                    Otvoriť vo Feede
+                </button>
+                <button onclick="closeModal('modal-reader')" class="px-4 py-2.5 rounded-xl bg-[#181C28] text-slate-300 text-xs font-semibold">
+                    Zavrieť
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- ==================== BOTTOM SHEET: VŠETKY TÉMY ==================== -->
     <div id="sheet-topics" class="hidden fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm"
@@ -280,7 +299,7 @@
             <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-4 sm:hidden"></div>
             <div class="flex items-center justify-between mb-4">
                 <div>
-                    <h3 class="font-extrabold text-lg text-white">Témy poznania</h3>
+                    <h3 class="font-bold text-lg text-white">Témy poznania</h3>
                     <p id="topics-sheet-date" class="text-xs text-slate-400">Dnešná edícia • 20 zaujímavostí</p>
                 </div>
                 <button onclick="closeModal('sheet-topics')" class="w-8 h-8 rounded-xl bg-[#181C28] flex items-center justify-center text-slate-400 hover:text-white">
@@ -341,7 +360,7 @@
             <form onsubmit="handleSendMessage(event)" class="space-y-3">
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 mb-1">Komu (@prezývka)</label>
-                    <input type="text" id="share-recipient" required placeholder="@kika_knihy"
+                    <input type="text" id="share-recipient" required placeholder="@sofia_veda"
                            class="w-full px-3.5 py-2.5 rounded-xl bg-[#181C28] border border-white/[0.08] text-sm text-white outline-none focus:border-[#6366F1]">
                 </div>
                 <div>
@@ -368,7 +387,7 @@
         <div class="w-full sm:max-w-md bg-[#131620] border-t sm:border border-white/[0.08] rounded-t-3xl sm:rounded-3xl p-5 pb-8 sm:pb-6 shadow-2xl space-y-4">
             <div class="w-10 h-1 bg-white/20 rounded-full mx-auto sm:hidden"></div>
             <div class="flex items-center justify-between">
-                <h3 class="font-extrabold text-lg text-white">Účet SmarTok</h3>
+                <h3 class="font-bold text-lg text-white">Účet SmarTok</h3>
                 <button onclick="closeModal('modal-auth')" class="w-8 h-8 rounded-xl bg-[#181C28] flex items-center justify-center text-slate-400">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
@@ -416,7 +435,7 @@
             <!-- SIGNED-IN VIEW -->
             <div id="auth-logged-in-view" class="hidden space-y-4">
                 <div class="p-4 rounded-2xl bg-[#181C28] border border-white/[0.08] flex items-center gap-3">
-                    <div id="prof-avatar" class="w-12 h-12 rounded-2xl bg-indigo-500/20 text-[#818CF8] flex items-center justify-center text-xl font-extrabold shrink-0">C</div>
+                    <div id="prof-avatar" class="w-12 h-12 rounded-2xl bg-indigo-500/20 text-[#818CF8] flex items-center justify-center text-xl font-bold shrink-0">C</div>
                     <div class="min-w-0 flex-1">
                         <div id="prof-handle" class="font-bold text-base text-white truncate">@citatel_sk</div>
                         <div class="text-xs text-[#10B981] flex items-center gap-1">
@@ -428,15 +447,15 @@
                 <!-- Account Stats -->
                 <div class="grid grid-cols-3 gap-2 text-center">
                     <div class="p-2.5 rounded-2xl bg-[#181C28] border border-white/[0.08]">
-                        <div id="stat-saved" class="text-base font-extrabold text-[#818CF8]">0</div>
+                        <div id="stat-saved" class="text-base font-bold text-[#818CF8]">0</div>
                         <div class="text-[11px] text-slate-400">Uložené</div>
                     </div>
                     <div class="p-2.5 rounded-2xl bg-[#181C28] border border-white/[0.08]">
-                        <div id="stat-likes" class="text-base font-extrabold text-[#22D3EE]">0</div>
+                        <div id="stat-likes" class="text-base font-bold text-[#22D3EE]">0</div>
                         <div class="text-[11px] text-slate-400">Múdre</div>
                     </div>
                     <div class="p-2.5 rounded-2xl bg-[#181C28] border border-white/[0.08]">
-                        <div id="stat-notes" class="text-base font-extrabold text-[#10B981]">0</div>
+                        <div id="stat-notes" class="text-base font-bold text-[#10B981]">0</div>
                         <div class="text-[11px] text-slate-400">Poznámky</div>
                     </div>
                 </div>
@@ -469,7 +488,7 @@
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // =========================================================
-        // 1. CATEGORIES & EXPANDED 60-STORY SLOVAK DATABASE (3-PAGE E-BOOKS)
+        // 1. CATEGORIES & EXPANDED 60-STORY SLOVAK DATABASE
         // =========================================================
         const CATEGORIES = [
             { name: "Všetko", emoji: "✨" },
@@ -626,7 +645,7 @@
                 category: "Veda",
                 emoji: "🧬",
                 readTime: "~1 min",
-                author: "@veda_sk",
+                author: "@sofia_veda",
                 title: "V tele máš viac baktérií než vlastných buniek",
                 likes: 389,
                 quickFact: "Tvoj črevný mikrobióm váži zhruba 1 až 2 kilogramy — takmer rovnako ako ľudský mozog.",
@@ -646,7 +665,7 @@
                 category: "Psychológia",
                 emoji: "🪞",
                 readTime: "~1 min",
-                author: "@mysel_sk",
+                author: "@ema_psych",
                 title: "Efekt reflektora: Ľudia si všímajú menej, než myslíš",
                 likes: 492,
                 quickFact: "V slávnom experimente študenti tipovali, že si ich krikľavé tričko všimne 50 % ľudí — všimlo si ho menej než 25 %.",
@@ -693,7 +712,7 @@
                 category: "Technológie",
                 emoji: "🔐",
                 readTime: "~1 min",
-                author: "@krypto_svet",
+                author: "@martin_tech",
                 title: "Ako vytvoriť tajný kľúč priamo pred očami špiónov?",
                 likes: 378,
                 quickFact: "Diffieho-Hellmanova výmena kľúčov chráni takmer každé otvorenie bankovej aplikácie či webstránky HTTPS.",
@@ -715,7 +734,7 @@
                 category: "Filozofia",
                 emoji: "⛵",
                 readTime: "~1 min",
-                author: "@paradox_sk",
+                author: "@lukas_filozof",
                 title: "Théseova loď: Kedy prestávaš byť tou istou osobou?",
                 likes: 412,
                 quickFact: "Väčšina buniek v tvojom tele sa za niekoľko rokov obnoví — fyzicky si dnes zložení z úplne iných atómov než v detstve.",
@@ -830,7 +849,7 @@
                 category: "Technológie",
                 emoji: "🛰️",
                 readTime: "~1 min",
-                author: "@tech_archiv",
+                author: "@martin_tech",
                 title: "Prečo GPS potrebuje Einsteinovu teóriu relativity?",
                 likes: 536,
                 quickFact: "Bez korekcie relativity by sa tvoja navigácia v mobile každý deň pomýlila o približne 10 kilometrov!",
@@ -855,7 +874,7 @@
                 category: "Filozofia",
                 emoji: "⚖️",
                 readTime: "~1 min",
-                author: "@etika_dnes",
+                author: "@lukas_filozof",
                 title: "Rawlsov závoj nevedomosti: Test spravodlivej spoločnosti",
                 likes: 394,
                 quickFact: "Predstav si, že tvoríš zákony sveta, no vopred nevieš, či sa v ňom narodíš ako miliardár alebo bez domova.",
@@ -897,7 +916,7 @@
                 category: "Psychológia",
                 emoji: "🎯",
                 readTime: "~1 min",
-                author: "@navyk_sk",
+                author: "@ema_psych",
                 title: "Pravidlo 1 %: Prečo malé denné zlepšenia menia všetko",
                 likes: 572,
                 quickFact: "Ak sa každý deň zlepšíš len o 1 %, za jediný rok budeš 37-krát lepší (1,01³⁶⁵ = 37,78).",
@@ -919,7 +938,7 @@
                 category: "Veda",
                 emoji: "💧",
                 readTime: "~1 min",
-                author: "@fyzika_hrou",
+                author: "@sofia_veda",
                 title: "Prečo horúca voda niekedy zamrzne skôr než studená?",
                 likes: 433,
                 quickFact: "Tento jav dostal meno po tanzánijskom študentovi Erastovi Mpembovi, ktorý si ho všimol v roku 1963 pri výrobe zmrzliny.",
@@ -942,7 +961,6 @@
             }
         ];
 
-        // Additional 40 unique Slovak 3-page stories -> total 60 unique stories in local pool
         const EXTRA_40_TOPICS = [
             { cat: "Veda", emoji: "⚡", title: "Blesk je 5-krát horúcejší než povrch Slnka", fact: "Teplota v kanáli blesku dosahuje až 30 000 °C, zatiaľ čo povrch Slnka má „len“ 5 500 °C.", p1: "Keď sa v búrkovom oblaku nahromadí obrovský elektrický náboj, vzduch sa na zlomok sekundy zmení na žeravú plazmu. Prudké zahriatie vzduchu vytvorí rázovú vlnu, ktorú počujeme ako hrom.", take: "Keďže svetlo je takmer miliónkrát rýchlejšie než zvuk, každé 3 sekundy medzi bleskom a hromom znamenajú 1 km vzdialenosti." },
             { cat: "Psychológia", emoji: "🧠", title: "Dunningov-Krugerov efekt: Prečo začiatočníci sršia istotou", fact: "Čím menej o téme vieme, tým ťažšie dokážeme rozpoznať vlastné medzery vo vedomostiach.", p1: "Na začiatku učenia sa novej zručnosti rýchlo stúpame na tzv. horu hlúposti, lebo nevidíme zložitosť odboru. Skutoční experti bývajú opatrnejší, pretože poznajú všetky nuansy.", take: "Pochybnosť o vlastnej neomylnosti je prvým znakom toho, že téme začínaš naozaj rozumieť." },
@@ -1025,11 +1043,6 @@
             return `${y}-${m}-${d}`;
         }
 
-        function formatSlovakDate(dateKey) {
-            const [y, m, d] = dateKey.split('-');
-            return `${Number(d)}. ${Number(m)}. ${y}`;
-        }
-
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'smartok-app';
         const STORAGE_ACCOUNT_KEY = `smartok_account_${appId}`;
         const STORAGE_USERDATA_KEY = `smartok_userdata_${appId}`;
@@ -1051,7 +1064,7 @@
             isGeneratingNext20: false,
             currentSlideIndex: 0,
             pageMap: {},
-            dynamicPagesMap: {},
+            storyPagesMap: {},
             quizChoices: {},
             flippedCards: {},
             revealedCards: {},
@@ -1064,7 +1077,7 @@
                 readInboxIds: []
             },
             inbox: [],
-            knownHandles: ["@veda_sk", "@kika_knihy", "@martin_filozof", "@citatel_sk"],
+            knownHandles: ["@sofia_veda", "@martin_tech", "@lukas_filozof", "@ema_psych", "@citatel_sk"],
             librarySubtab: "saved",
             activePostId: null
         };
@@ -1110,17 +1123,15 @@
             return clean.startsWith("@") ? clean : `@${clean}`;
         }
 
+        function stripHtml(html) {
+            return (html || "").replace(/<[^>]*>/g, "");
+        }
+
         async function initApp() {
             loadLocalSession();
             updateAuthUI();
             renderCategoryStrip();
             setupFeedScrollObserver();
-            window.addEventListener('resize', () => {
-                if (state.posts.length > 0) {
-                    paginateStoriesToFitViewport();
-                    renderFeed();
-                }
-            });
             lucide.createIcons();
 
             try {
@@ -1169,83 +1180,439 @@
         }
 
         // =========================================================
-        // 6. DYNAMIC VIEWPORT AUTO-PAGINATION & FEED RENDERING
+        // 3. FIRESTORE DATABASE SYNC & 20-STORY EDITION MANAGEMENT
         // =========================================================
-        function measureAvailableCardBodyHeight() {
-            const feed = document.getElementById('view-feed');
-            const feedH = feed?.clientHeight || (window.innerHeight - 156);
-            // Subtract vertical card padding, top meta row, progress bar, full title (~52px) & bottom footer (~48px)
-            return Math.max(175, feedH - 188);
+        async function ensureDefaultContactsExist() {
+            if (!db || !state.firebaseUser) return;
+            const defaults = [
+                { handle: "@sofia_veda", displayName: "Sofia (Veda)", passwordHash: "demo123" },
+                { handle: "@martin_tech", displayName: "Martin (Tech)", passwordHash: "demo123" },
+                { handle: "@lukas_filozof", displayName: "Lukáš (Filozofia)", passwordHash: "demo123" },
+                { handle: "@ema_psych", displayName: "Ema (Psychológia)", passwordHash: "demo123" },
+                { handle: "@citatel_sk", displayName: "Čitateľ SK", passwordHash: "demo123" }
+            ];
+            for (const acc of defaults) {
+                try {
+                    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', acc.handle);
+                    const snap = await getDoc(ref);
+                    if (!snap.exists()) {
+                        await setDoc(ref, {
+                            ...acc,
+                            saved: [],
+                            likes: [],
+                            readPosts: [],
+                            notes: {},
+                            readInboxIds: [],
+                            createdAt: Date.now()
+                        });
+                    }
+                } catch (e) {
+                    // Ignore non-fatal seed conflict
+                }
+            }
         }
 
-        function buildDynamicPagesForStory(post, maxFirstPageH, maxNextPageH) {
-            const pages = [];
-            const introBlocks = [];
+        async function loadOrSeedInitial20() {
+            if (!db || !state.firebaseUser) {
+                loadLocal20Batch();
+                return;
+            }
+            try {
+                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'zaujimavosti');
+                const snap = await getDocs(colRef);
+                const allDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                const todayDocs = allDocs.filter(d => d.editionDate === state.todayKey);
 
-            if (post.quickFact) {
-                introBlocks.push({
-                    kind: "fact",
-                    html: `
-                        <div class="p-3 rounded-xl bg-[#181C28] border-l-[3px] border-[#22D3EE] space-y-1">
-                            <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#22D3EE]">⚡ Rýchly fakt</div>
-                            <p class="text-[13.5px] font-semibold leading-[1.45] text-white">${post.quickFact}</p>
-                        </div>
-                    `
+                if (todayDocs.length >= 20) {
+                    todayDocs.sort((a, b) => (a.order || 0) - (b.order || 0));
+                    state.posts = todayDocs.slice(0, 20);
+                    state.posts.forEach(p => state.seenTitles.add(p.title));
+                    saveLocalSession();
+                    renderAll();
+                } else {
+                    const batch = BASE_20_ZAUJIMAVOSTI.map((p, idx) => ({
+                        id: `${state.todayKey}-${idx + 1}`,
+                        editionDate: state.todayKey,
+                        order: idx + 1,
+                        ...p
+                    }));
+                    state.posts = batch;
+                    state.posts.forEach(p => state.seenTitles.add(p.title));
+                    saveLocalSession();
+                    renderAll();
+
+                    for (const item of batch) {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'zaujimavosti', item.id), item);
+                    }
+                }
+            } catch (err) {
+                console.error("Firestore load error:", err);
+                loadLocal20Batch();
+            }
+        }
+
+        function subscribeFirestoreCollections() {
+            if (!db || !state.firebaseUser) return;
+
+            // Subscribe to accounts for @handles discovery
+            const accCol = collection(db, 'artifacts', appId, 'public', 'data', 'accounts');
+            onSnapshot(accCol, (snap) => {
+                const handles = new Set(["@sofia_veda", "@martin_tech", "@lukas_filozof", "@ema_psych", "@citatel_sk"]);
+                snap.forEach(d => {
+                    const data = d.data();
+                    if (data.handle) handles.add(data.handle);
                 });
+                state.knownHandles = Array.from(handles);
+            }, (err) => console.warn("Accounts listener:", err));
+
+            // Subscribe to messages for Doručené inbox
+            const msgCol = collection(db, 'artifacts', appId, 'public', 'data', 'messages');
+            onSnapshot(msgCol, (snap) => {
+                const allMsgs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                if (state.account) {
+                    const myH = normalizeHandle(state.account.handle);
+                    state.inbox = allMsgs
+                        .filter(m => normalizeHandle(m.recipient) === myH)
+                        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                } else {
+                    state.inbox = [];
+                }
+                updateBadgesAndStats();
+                if (state.activeView === 'inbox') renderInbox();
+            }, (err) => console.warn("Messages listener:", err));
+        }
+
+        // =========================================================
+        // 4. END-OF-FEED GENERATION (21ST CARD -> 20 NEW STORIES)
+        // =========================================================
+        window.generateNext20FromEndCard = async function() {
+            if (state.isGeneratingNext20) return;
+            state.isGeneratingNext20 = true;
+            renderFeed();
+
+            try {
+                // Pick up to 20 unseen stories from our 60-story library
+                let unseen = FULL_60_LIBRARY.filter(item => !state.seenTitles.has(item.title));
+                if (unseen.length < 20) {
+                    // Reset seen cycle if all 60 were already explored
+                    state.seenTitles.clear();
+                    unseen = [...FULL_60_LIBRARY];
+                }
+
+                // Shuffle unseen pool
+                for (let i = unseen.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [unseen[i], unseen[j]] = [unseen[j], unseen[i]];
+                }
+
+                let selected = unseen.slice(0, 20);
+
+                // Optional Gemini AI enrichment for 4 brand-new custom Slovak stories
+                try {
+                    const aiStories = await fetchAiBonusStories();
+                    if (aiStories && aiStories.length > 0) {
+                        selected = [...aiStories, ...selected].slice(0, 20);
+                    }
+                } catch (_) {
+                    // Graceful fallback to curated 60-story Slovak bank
+                }
+
+                const batchStamp = Date.now();
+                const newBatch = selected.map((item, idx) => ({
+                    id: `${state.todayKey}-b${batchStamp}-${idx + 1}`,
+                    editionDate: state.todayKey,
+                    order: idx + 1,
+                    ...item
+                }));
+
+                newBatch.forEach(p => state.seenTitles.add(p.title));
+                state.posts = newBatch;
+                state.pageMap = {};
+                state.activeCategory = "Všetko";
+                state.currentSlideIndex = 0;
+                saveLocalSession();
+
+                if (db && state.firebaseUser) {
+                    for (const item of newBatch) {
+                        setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'zaujimavosti', item.id), item).catch(() => {});
+                    }
+                }
+
+                state.isGeneratingNext20 = false;
+                renderAll();
+                document.getElementById('view-feed').scrollTo({ top: 0, behavior: 'smooth' });
+                showToast("Nových 20 zaujímavostí je pripravených! ✨", "sparkles");
+            } catch (err) {
+                console.error("Generation error:", err);
+                state.isGeneratingNext20 = false;
+                renderFeed();
+                showToast("Nepodarilo sa načítať ďalšiu várku.", "alert-circle");
+            }
+        };
+
+        async function fetchAiBonusStories() {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const prompt = "Vygeneruj 4 krátke, fascinujúce náučné zaujímavosti v slovenčine z kategórií Veda, Psychológia, História a Príroda. Každá má krátky chytľavý titulok, 1 rýchly fakt (max 120 znakov), 2 stručné odseky príbehu (spolu max 300 znakov), kvízovú otázku s 3 možnosťami a krátku pointu do praxe.";
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                category: { type: "STRING" },
+                                emoji: { type: "STRING" },
+                                title: { type: "STRING" },
+                                quickFact: { type: "STRING" },
+                                paragraph1: { type: "STRING" },
+                                paragraph2: { type: "STRING" },
+                                question: { type: "STRING" },
+                                correctOption: { type: "STRING" },
+                                wrongOption1: { type: "STRING" },
+                                wrongOption2: { type: "STRING" },
+                                explanation: { type: "STRING" },
+                                p3Paragraph: { type: "STRING" },
+                                takeaway: { type: "STRING" }
+                            }
+                        }
+                    }
+                }
+            };
+
+            const res = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!res.ok) return [];
+            const data = await res.json();
+            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!rawText) return [];
+            const parsed = JSON.parse(rawText);
+            return parsed.map(item => ({
+                category: CATEGORIES.some(c => c.name === item.category) ? item.category : "Veda",
+                emoji: item.emoji || "✨",
+                readTime: "~1 min",
+                author: "@ai_kurator",
+                title: item.title,
+                likes: Math.floor(Math.random() * 200) + 150,
+                quickFact: item.quickFact,
+                p1Paragraphs: [item.paragraph1, item.paragraph2].filter(Boolean),
+                interactive: {
+                    type: "quiz",
+                    question: item.question,
+                    options: [
+                        { text: item.correctOption, correct: true },
+                        { text: item.wrongOption1, correct: false },
+                        { text: item.wrongOption2, correct: false }
+                    ],
+                    explanation: item.explanation
+                },
+                p3Paragraph: item.p3Paragraph,
+                takeaway: item.takeaway
+            }));
+        }
+
+        // =========================================================
+        // 5. AUTHENTICATION & FIRESTORE USER PROFILES
+        // =========================================================
+        window.openAuthModal = function() {
+            updateAuthUI();
+            document.getElementById('modal-auth').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.setAuthMode = function(mode) {
+            state.authMode = mode;
+            const loginBtn = document.getElementById('auth-mode-login');
+            const regBtn = document.getElementById('auth-mode-register');
+            const submitBtn = document.getElementById('auth-submit-btn');
+
+            if (mode === 'login') {
+                loginBtn.className = "py-1.5 rounded-lg text-xs font-bold transition bg-[#6366F1] text-white";
+                regBtn.className = "py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white";
+                submitBtn.textContent = "Prihlásiť sa do cloudu";
+            } else {
+                regBtn.className = "py-1.5 rounded-lg text-xs font-bold transition bg-[#6366F1] text-white";
+                loginBtn.className = "py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white";
+                submitBtn.textContent = "Vytvoriť nový účet";
+            }
+        };
+
+        window.quickLoginDemo = async function() {
+            await completeAccountLogin("@citatel_sk", "demo123", true);
+            closeModal('modal-auth');
+        };
+
+        window.handleCustomAuthSubmit = async function(e) {
+            e.preventDefault();
+            const handle = normalizeHandle(document.getElementById('auth-handle-input').value);
+            const pass = document.getElementById('auth-pass-input').value.trim();
+            if (!handle || !pass) return;
+
+            await completeAccountLogin(handle, pass, state.authMode === 'register');
+            closeModal('modal-auth');
+        };
+
+        async function completeAccountLogin(handle, password, allowCreate) {
+            state.account = { handle, displayName: handle };
+            saveLocalSession();
+
+            if (db && state.firebaseUser) {
+                try {
+                    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', handle);
+                    const snap = await getDoc(ref);
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        if (!allowCreate && data.passwordHash && data.passwordHash !== password) {
+                            showToast("Nesprávne heslo pre tento účet.", "alert-circle");
+                            return;
+                        }
+                        state.userData = {
+                            saved: Array.from(new Set([...state.userData.saved, ...(data.saved || [])])),
+                            likes: Array.from(new Set([...state.userData.likes, ...(data.likes || [])])),
+                            readPosts: Array.from(new Set([...state.userData.readPosts, ...(data.readPosts || [])])),
+                            notes: { ...(data.notes || {}), ...state.userData.notes },
+                            readInboxIds: Array.from(new Set([...state.userData.readInboxIds, ...(data.readInboxIds || [])]))
+                        };
+                        await setDoc(ref, { ...data, ...state.userData }, { merge: true });
+                    } else {
+                        await setDoc(ref, {
+                            handle,
+                            displayName: handle,
+                            passwordHash: password,
+                            ...state.userData,
+                            createdAt: Date.now()
+                        });
+                    }
+                    subscribeFirestoreCollections();
+                } catch (err) {
+                    console.warn("Firestore profile sync warning:", err);
+                }
             }
 
+            saveLocalSession();
+            updateAuthUI();
+            updateBadgesAndStats();
+            renderFeed();
+            if (state.activeView === 'inbox') renderInbox();
+            showToast(`Prihlásený ako ${handle}`, "check-circle");
+        }
+
+        async function syncAccountFromFirestore(handle) {
+            if (!db || !state.firebaseUser || !handle) return;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', normalizeHandle(handle));
+                const snap = await getDoc(ref);
+                if (snap.exists()) {
+                    const data = snap.data();
+                    state.userData = {
+                        saved: data.saved || state.userData.saved,
+                        likes: data.likes || state.userData.likes,
+                        readPosts: data.readPosts || state.userData.readPosts,
+                        notes: data.notes || state.userData.notes,
+                        readInboxIds: data.readInboxIds || state.userData.readInboxIds
+                    };
+                    saveLocalSession();
+                    updateBadgesAndStats();
+                }
+            } catch (e) {
+                console.warn("Account fetch warning:", e);
+            }
+        }
+
+        async function persistAccountUserData() {
+            saveLocalSession();
+            if (!db || !state.firebaseUser || !state.account) return;
+            try {
+                const handle = normalizeHandle(state.account.handle);
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', handle);
+                await setDoc(ref, {
+                    handle,
+                    saved: state.userData.saved,
+                    likes: state.userData.likes,
+                    readPosts: state.userData.readPosts,
+                    notes: state.userData.notes,
+                    readInboxIds: state.userData.readInboxIds,
+                    updatedAt: Date.now()
+                }, { merge: true });
+            } catch (e) {
+                console.warn("Persist userData warning:", e);
+            }
+        }
+
+        window.handleCustomLogout = function() {
+            state.account = null;
+            state.inbox = [];
+            saveLocalSession();
+            updateAuthUI();
+            updateBadgesAndStats();
+            if (state.activeView === 'inbox') renderInbox();
+            closeModal('modal-auth');
+            showToast("Odhlásený z účtu", "log-out");
+        };
+
+        function updateAuthUI() {
+            const loggedIn = Boolean(state.account);
+            const handle = state.account?.handle || "Prihlásiť sa";
+            const initial = loggedIn ? handle.replace("@", "").charAt(0).toUpperCase() : "?";
+
+            document.getElementById('header-avatar').textContent = initial;
+            document.getElementById('header-username').textContent = handle;
+
+            document.getElementById('inbox-avatar').textContent = initial;
+            document.getElementById('inbox-name').textContent = loggedIn ? handle : "Neprihlásený hosť";
+            document.getElementById('inbox-sub').textContent = loggedIn
+                ? "Aktívny účet • pripravený prijímať Zaujímavosti"
+                : "Prihlás sa pre prijímanie správ od priateľov";
+
+            document.getElementById('auth-logged-out-view').classList.toggle('hidden', loggedIn);
+            document.getElementById('auth-logged-in-view').classList.toggle('hidden', !loggedIn);
+
+            if (loggedIn) {
+                document.getElementById('prof-avatar').textContent = initial;
+                document.getElementById('prof-handle').textContent = handle;
+            }
+        }
+
+        // =========================================================
+        // 6. SAFE CHARACTER-BUDGET PAGINATION (ZERO INNER SCROLL)
+        // =========================================================
+        function paginateStoryPages(post) {
+            const pages = [];
             const paras = Array.isArray(post.p1Paragraphs) && post.p1Paragraphs.length > 0
                 ? post.p1Paragraphs
                 : (post.body ? [post.body] : []);
 
-            paras.forEach(p => {
-                introBlocks.push({
-                    kind: "para",
-                    html: `<p class="text-[15px] leading-[1.58] text-slate-200">${p}</p>`
-                });
-            });
+            const totalIntroChars = paras.reduce((acc, p) => acc + stripHtml(p).length, 0) + stripHtml(post.quickFact || "").length;
 
-            // Off-screen DOM measurer matching exact mobile inner text width
-            const feedW = document.getElementById('view-feed')?.clientWidth || Math.min(window.innerWidth, 460);
-            const cardW = Math.min(460, feedW - 20);
-            const innerTextW = Math.max(210, cardW - 106);
-
-            const measurer = document.createElement('div');
-            measurer.style.cssText = `position:fixed;left:-9999px;top:0;width:${innerTextW}px;visibility:hidden;pointer-events:none;font-family:'Plus Jakarta Sans',sans-serif;`;
-            document.body.appendChild(measurer);
-
-            let currentBlocks = [];
-            let pageLimit = maxFirstPageH;
-
-            for (const block of introBlocks) {
-                const candidate = [...currentBlocks, block];
-                measurer.innerHTML = `<div class="space-y-3">${candidate.map(b => b.html).join('')}</div>`;
-                const measuredH = measurer.offsetHeight;
-
-                if (currentBlocks.length > 0 && measuredH > pageLimit) {
-                    pages.push({
-                        type: "story",
-                        label: pages.length === 0 ? "Príbeh & Kontext" : "Pokračovanie príbehu",
-                        blocks: currentBlocks
-                    });
-                    currentBlocks = [block];
-                    pageLimit = maxNextPageH;
-                } else {
-                    currentBlocks = candidate;
-                }
-            }
-
-            if (currentBlocks.length > 0) {
+            // Split intro across 2 pages if total character budget exceeds ~340 characters so text never overflows on mobile
+            if (paras.length >= 2 && totalIntroChars > 340) {
                 pages.push({
                     type: "story",
-                    label: pages.length === 0 ? "Príbeh & Kontext" : "Pokračovanie príbehu",
-                    blocks: currentBlocks
+                    label: "Príbeh",
+                    paragraphs: [paras[0]],
+                    quickFact: post.quickFact || ""
+                });
+                pages.push({
+                    type: "story",
+                    label: "Kontext",
+                    paragraphs: paras.slice(1),
+                    quickFact: ""
+                });
+            } else {
+                pages.push({
+                    type: "story",
+                    label: "Príbeh & Kontext",
+                    paragraphs: paras,
+                    quickFact: post.quickFact || ""
                 });
             }
 
-            document.body.removeChild(measurer);
-
-            // Dedicated Interactive Challenge Page (sized <= 260px)
             if (post.interactive) {
                 pages.push({
                     type: "interactive",
@@ -1253,7 +1620,6 @@
                 });
             }
 
-            // Dedicated Pointa & Prax Takeaway Page
             pages.push({
                 type: "takeaway",
                 label: "Pointa & Prax"
@@ -1262,23 +1628,20 @@
             return pages;
         }
 
-        function paginateStoriesToFitViewport() {
-            const firstH = measureAvailableCardBodyHeight();
-            // Subsequent pages have a compact single-line mini-title instead of full 2-line title, freeing ~34px
-            const nextH = firstH + 34;
-            const nextMap = {};
+        function buildStoryPagesCache() {
+            const map = {};
             for (const post of state.posts) {
-                nextMap[post.id] = buildDynamicPagesForStory(post, firstH, nextH);
-                const maxIdx = Math.max(0, nextMap[post.id].length - 1);
+                map[post.id] = paginateStoryPages(post);
+                const maxIdx = Math.max(0, map[post.id].length - 1);
                 if ((state.pageMap[post.id] || 0) > maxIdx) {
                     state.pageMap[post.id] = maxIdx;
                 }
             }
-            state.dynamicPagesMap = nextMap;
+            state.storyPagesMap = map;
         }
 
         function renderAll() {
-            paginateStoriesToFitViewport();
+            buildStoryPagesCache();
             renderCategoryStrip();
             renderTopicsSheetGrid();
             renderFeed();
@@ -1368,7 +1731,7 @@
                             <span class="text-base">${cat.emoji}</span>
                             <span class="text-xs font-bold">${cat.name}</span>
                         </div>
-                        <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-white/10 text-slate-300">${count}</span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-300">${count}</span>
                     </button>
                 `;
             }).join('');
@@ -1428,7 +1791,7 @@
                     <div class="snap-start snap-always h-full flex items-center justify-center px-4">
                         <div class="max-w-[460px] w-full bg-[#131620] border border-white/[0.08] rounded-3xl p-6 text-center space-y-3">
                             <div class="text-3xl">🔭</div>
-                            <h3 class="font-extrabold text-lg text-white">Žiadne Zaujímavosti v kategórii</h3>
+                            <h3 class="font-bold text-lg text-white">Žiadne Zaujímavosti v kategórii</h3>
                             <p class="text-sm text-slate-400">V dnešnej várke pre túto tému zatiaľ nie je príspevok.</p>
                             <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-[#6366F1] text-xs font-bold text-white">Zobraziť všetkých 20</button>
                         </div>
@@ -1438,7 +1801,7 @@
             }
 
             const totalInView = filtered.length;
-            const cardsHTML = filtered.map((post, idx) => buildSnapCardHTML(post, idx + 1, totalInView)).join('');
+            const cardsHTML = filtered.map((post, idx) => buildSnapCardHTML(post, idx + 1)).join('');
             const endCardHTML = buildEndOfFeedCardHTML(totalInView);
 
             container.innerHTML = cardsHTML + endCardHTML;
@@ -1453,14 +1816,14 @@
             const isGen = state.isGeneratingNext20;
 
             return `
-                <article id="snap-end-card" class="snap-start snap-always h-full flex items-center justify-center px-3 sm:px-4 py-2.5">
-                    <div class="w-full max-w-[460px] h-full bg-[#131620] border border-white/[0.08] rounded-3xl p-6 sm:p-7 flex flex-col justify-between shadow-2xl">
+                <article id="snap-end-card" class="snap-start snap-always h-full w-full flex items-stretch justify-center px-3 sm:px-4 py-2.5">
+                    <div class="w-full max-w-[460px] h-full bg-[#131620] border border-white/[0.08] rounded-3xl p-6 sm:p-7 flex flex-col justify-between shadow-2xl overflow-hidden">
                         <!-- Top Badge -->
                         <div class="flex items-center justify-between">
                             <span class="px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-[#10B981] text-xs font-bold">
                                 ✓ Denný cieľ splnený
                             </span>
-                            <span class="text-xs font-mono text-slate-400">${totalCount} / ${totalCount}</span>
+                            <span class="text-xs font-semibold text-slate-400">${totalCount} / ${totalCount}</span>
                         </div>
 
                         <!-- Center Hero & Reading Stats -->
@@ -1470,7 +1833,7 @@
                             </div>
 
                             <div class="text-center space-y-2">
-                                <h2 class="text-[24px] sm:text-[28px] font-extrabold leading-[1.2] text-white">
+                                <h2 class="text-[22px] sm:text-[26px] font-bold leading-snug text-white">
                                     Dnešná dvadsiatka je za tebou! 🎉
                                 </h2>
                                 <p class="text-[15px] sm:text-base text-slate-300 leading-relaxed">
@@ -1481,15 +1844,15 @@
                             <!-- 3-Column Stats -->
                             <div class="grid grid-cols-3 gap-2.5 pt-1">
                                 <div class="p-3.5 rounded-2xl bg-[#181C28] border border-white/[0.08] text-center">
-                                    <div class="text-xl font-extrabold text-[#22D3EE]">${Math.min(totalCount, readTodayCount)}/${totalCount}</div>
+                                    <div class="text-xl font-bold text-[#22D3EE]">${Math.min(totalCount, readTodayCount)}/${totalCount}</div>
                                     <div class="text-[11px] font-medium text-slate-400 mt-0.5">Prečítané</div>
                                 </div>
                                 <div class="p-3.5 rounded-2xl bg-[#181C28] border border-white/[0.08] text-center">
-                                    <div class="text-xl font-extrabold text-[#818CF8]">${likedTodayCount}</div>
+                                    <div class="text-xl font-bold text-[#818CF8]">${likedTodayCount}</div>
                                     <div class="text-[11px] font-medium text-slate-400 mt-0.5">Múdre 💡</div>
                                 </div>
                                 <div class="p-3.5 rounded-2xl bg-[#181C28] border border-white/[0.08] text-center">
-                                    <div class="text-xl font-extrabold text-[#10B981]">${savedTodayCount}</div>
+                                    <div class="text-xl font-bold text-[#10B981]">${savedTodayCount}</div>
                                     <div class="text-[11px] font-medium text-slate-400 mt-0.5">Uložené</div>
                                 </div>
                             </div>
@@ -1498,7 +1861,7 @@
                         <!-- Bottom Dominant Actions -->
                         <div class="space-y-2.5 pt-2">
                             <button onclick="generateNext20FromEndCard()" ${isGen ? 'disabled' : ''}
-                                    class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-[#6366F1] to-[#4F46E5] hover:opacity-95 text-white text-sm sm:text-base font-extrabold flex items-center justify-center gap-2 shadow-xl shadow-indigo-500/30 transition disabled:opacity-60">
+                                    class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-[#6366F1] to-[#4F46E5] hover:opacity-95 text-white text-sm sm:text-base font-bold flex items-center justify-center gap-2 shadow-xl shadow-indigo-500/30 transition disabled:opacity-60">
                                 ${isGen
                                     ? `<i data-lucide="loader-2" class="w-5 h-5 animate-spin text-[#22D3EE]"></i><span>Generujem nových 20 zaujímavostí...</span>`
                                     : `<span>Vygenerovať nových 20 zaujímavostí ✨</span>`
@@ -1515,8 +1878,8 @@
             `;
         }
 
-        function buildSnapCardHTML(post, orderNum, totalNum) {
-            const pages = state.dynamicPagesMap[post.id] || buildDynamicPagesForStory(post, measureAvailableCardBodyHeight(), measureAvailableCardBodyHeight() + 34);
+        function buildSnapCardHTML(post, orderNum) {
+            const pages = state.storyPagesMap[post.id] || paginateStoryPages(post);
             const totalPages = pages.length;
             const pageIdx = Math.min(state.pageMap[post.id] || 0, totalPages - 1);
             const activePage = pages[pageIdx];
@@ -1527,28 +1890,28 @@
             const likeCount = (post.likes || 0) + (isLiked ? 1 : 0);
 
             return `
-                <article id="snap-${post.id}" class="snap-start snap-always h-full relative flex items-center justify-center px-2.5 sm:px-4 py-2">
-                    <div class="w-full max-w-[460px] h-full relative flex items-center">
+                <article id="snap-${post.id}" class="snap-start snap-always h-full w-full flex items-stretch justify-center px-2.5 sm:px-4 py-2">
+                    <div class="w-full max-w-[460px] h-full flex items-stretch gap-2">
 
-                        <!-- ZERO-SCROLL DYNAMICALLY PAGINATED CARD -->
-                        <div class="flex-1 h-full pr-[72px] bg-[#131620] border border-white/[0.08] rounded-3xl p-4 flex flex-col justify-between shadow-2xl overflow-hidden">
+                        <!-- LEFT/CENTER E-BOOK CARD (ZERO INNER VERTICAL SCROLLING) -->
+                        <div class="flex-1 min-w-0 h-full bg-[#131620] border border-white/[0.08] rounded-3xl p-4 sm:p-5 flex flex-col justify-between shadow-2xl overflow-hidden">
 
                             <!-- TOP HEADER -->
                             <div class="shrink-0">
                                 <div class="flex items-center justify-between gap-2 mb-2">
                                     <div class="flex items-center gap-1.5 min-w-0">
-                                        <span class="px-2.5 py-0.5 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-[#818CF8] text-[11px] font-bold shrink-0">
+                                        <span class="px-2.5 py-0.5 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-[#818CF8] text-xs font-bold shrink-0">
                                             ${post.emoji || '📖'} ${post.category}
                                         </span>
-                                        <span class="text-[11px] text-slate-400 shrink-0">${post.readTime || '~1 min'}</span>
+                                        <span class="text-xs text-slate-400 shrink-0">${post.readTime || '~1 min'}</span>
                                     </div>
 
-                                    <span class="px-2 py-0.5 rounded-lg bg-[#181C28] border border-white/[0.08] text-[11px] font-mono font-bold text-[#22D3EE] shrink-0">
+                                    <span class="px-2 py-0.5 rounded-lg bg-[#181C28] border border-white/[0.08] text-xs font-semibold text-[#22D3EE] shrink-0">
                                         Strana ${pageIdx + 1} / ${totalPages}
                                     </span>
                                 </div>
 
-                                <!-- Dynamic Segmented Progress Bar -->
+                                <!-- Segmented Progress Bar -->
                                 <div class="grid gap-1.5 mb-2.5" style="grid-template-columns: repeat(${totalPages}, minmax(0, 1fr));">
                                     ${pages.map((_, idx) => `
                                         <button onclick="setPostPage('${post.id}', ${idx})" aria-label="Strana ${idx + 1}"
@@ -1559,38 +1922,38 @@
                                 </div>
 
                                 ${pageIdx === 0 ? `
-                                    <h2 class="text-[19px] sm:text-[20px] font-extrabold leading-snug text-white">
+                                    <h2 class="text-[20px] sm:text-[22px] font-bold leading-snug text-white">
                                         ${post.title}
                                     </h2>
                                 ` : `
-                                    <div class="text-xs font-medium text-slate-400 truncate">
+                                    <div class="text-xs font-semibold text-slate-400 truncate">
                                         ${post.title}
                                     </div>
                                 `}
                             </div>
 
-                            <!-- MIDDLE CONTENT AREA: STRICTLY OVERFLOW-HIDDEN (ZERO INNER SCROLL) -->
+                            <!-- MIDDLE CONTENT AREA: OVERFLOW-HIDDEN, COMFORTABLE READABLE FONT -->
                             <div onclick="handleCardBodyTap(event, '${post.id}')"
                                  ontouchstart="handleCardTouchStart(event)"
                                  ontouchend="handleCardTouchEnd(event, '${post.id}')"
                                  class="flex-1 min-h-0 overflow-hidden my-2.5 flex flex-col justify-between gap-2.5 cursor-pointer">
 
                                 <div class="flex items-center justify-between shrink-0">
-                                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#22D3EE]">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-[#22D3EE]">
                                         ${pageIdx + 1}. ${activePage.label}
                                     </span>
-                                    <span class="text-[11px] font-mono text-slate-500">#${orderNum}</span>
+                                    <span class="text-xs text-slate-500">#${orderNum}</span>
                                 </div>
 
-                                ${activePage.type === 'story' ? buildDynamicStoryPageHTML(activePage) : ''}
-                                ${activePage.type === 'interactive' ? buildPage2HTML(post) : ''}
-                                ${activePage.type === 'takeaway' ? buildPage3HTML(post) : ''}
+                                ${activePage.type === 'story' ? buildStoryPageHTML(activePage) : ''}
+                                ${activePage.type === 'interactive' ? buildInteractivePageHTML(post) : ''}
+                                ${activePage.type === 'takeaway' ? buildTakeawayPageHTML(post) : ''}
                             </div>
 
                             <!-- BOTTOM FOOTER: "← Späť" / "Ďalej →" -->
-                            <div class="pt-2 border-t border-white/[0.08] flex items-center justify-between gap-2 shrink-0">
+                            <div class="pt-2.5 border-t border-white/[0.08] flex items-center justify-between gap-2 shrink-0">
                                 <button onclick="stepPostPage('${post.id}', -1)" ${pageIdx === 0 ? 'disabled' : ''}
-                                        class="h-9 px-3 rounded-xl bg-[#181C28] hover:bg-[#22283A] border border-white/[0.08] text-xs font-semibold text-slate-200 transition disabled:opacity-30">
+                                        class="h-9 px-3.5 rounded-xl bg-[#181C28] hover:bg-[#22283A] border border-white/[0.08] text-xs font-semibold text-slate-200 transition disabled:opacity-30">
                                     ← Späť
                                 </button>
 
@@ -1601,7 +1964,7 @@
                                     </button>
                                 ` : `
                                     <button onclick="scrollToNextSnapCard('${post.id}')"
-                                            class="h-9 px-4 rounded-xl bg-[#22D3EE] hover:opacity-90 text-[#0B0D12] text-xs font-extrabold transition">
+                                            class="h-9 px-4 rounded-xl bg-[#22D3EE] hover:opacity-90 text-[#0B0D12] text-xs font-bold transition">
                                         Ďalšia zaujímavosť ↓
                                     </button>
                                 `}
@@ -1609,7 +1972,7 @@
                         </div>
 
                         <!-- RIGHT FLOATING ACTION COLUMN (MÚDRE, ULOŽIŤ, POZNÁMKA, POSLAŤ) -->
-                        <div class="absolute right-1.5 bottom-3 z-30 flex flex-col items-center gap-3.5">
+                        <div class="shrink-0 flex flex-col justify-end items-center gap-3.5 pb-1">
                             <!-- 1. Múdre -->
                             <button onclick="toggleLike('${post.id}')" class="flex flex-col items-center gap-1 group">
                                 <div class="w-12 h-12 rounded-2xl border flex items-center justify-center shadow-lg transition ${
@@ -1661,16 +2024,23 @@
             `;
         }
 
-        function buildDynamicStoryPageHTML(pageObj) {
+        function buildStoryPageHTML(pageObj) {
             return `
                 <div class="flex-1 min-h-0 flex flex-col justify-center gap-3 overflow-hidden">
-                    ${pageObj.blocks.map(b => b.html).join('')}
+                    ${pageObj.quickFact ? `
+                        <div class="p-3 rounded-2xl bg-[#181C28] border-l-[3px] border-[#22D3EE] space-y-1">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-[#22D3EE]">⚡ Rýchly fakt</div>
+                            <p class="text-[14.5px] font-medium leading-snug text-white">${pageObj.quickFact}</p>
+                        </div>
+                    ` : ''}
+                    ${(pageObj.paragraphs || []).map(p => `
+                        <p class="text-[16px] sm:text-[17px] leading-relaxed text-slate-200">${p}</p>
+                    `).join('')}
                 </div>
             `;
         }
 
-        // INTERACTIVE PAGE (Compact <= 260px height so it fits any mobile screen without overflow)
-        function buildPage2HTML(post) {
+        function buildInteractivePageHTML(post) {
             const w = post.interactive;
             if (!w) return "";
 
@@ -1678,11 +2048,11 @@
                 const chosen = state.quizChoices[post.id];
                 const answered = chosen !== undefined;
                 return `
-                    <div onclick="event.stopPropagation()" class="flex-1 min-h-0 max-h-[260px] flex flex-col justify-between p-3.5 rounded-2xl bg-[#181C28] border border-white/[0.08] gap-2 my-auto cursor-default overflow-hidden">
-                        <div class="text-[14.5px] font-bold leading-snug text-white">
+                    <div onclick="event.stopPropagation()" class="flex-1 min-h-0 flex flex-col justify-center p-3.5 rounded-2xl bg-[#181C28] border border-white/[0.08] gap-2.5 my-auto cursor-default overflow-hidden">
+                        <div class="text-[15.5px] font-bold leading-snug text-white">
                             ${w.question}
                         </div>
-                        <div class="space-y-1.5 my-auto">
+                        <div class="space-y-1.5">
                             ${w.options.map((opt, idx) => {
                                 let cls = "bg-[#131620] border-white/10 text-slate-100 hover:border-[#6366F1]";
                                 if (answered) {
@@ -1692,14 +2062,14 @@
                                 }
                                 return `
                                     <button onclick="answerQuiz('${post.id}', ${idx})" ${answered ? 'disabled' : ''}
-                                            class="w-full text-left px-3 py-2 rounded-xl border text-[13px] font-semibold leading-snug transition ${cls}">
+                                            class="w-full text-left px-3 py-2 rounded-xl border text-[13.5px] font-medium leading-snug transition ${cls}">
                                         ${opt.text}
                                     </button>
                                 `;
                             }).join('')}
                         </div>
                         ${answered ? `
-                            <div class="p-2.5 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-[12.5px] text-slate-100 leading-snug">
+                            <div class="p-2.5 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-[13px] text-slate-100 leading-snug">
                                 ${w.explanation}
                             </div>
                         ` : `
@@ -1712,21 +2082,21 @@
             if (w.type === "flip") {
                 const flipped = Boolean(state.flippedCards[post.id]);
                 return `
-                    <div onclick="event.stopPropagation(); toggleFlip('${post.id}')" class="flip-container flex-1 min-h-0 max-h-[250px] flex flex-col justify-center my-auto ${flipped ? 'flipped' : ''}">
-                        <div class="flip-inner h-[215px]">
-                            <div class="flip-front p-4 bg-[#181C28] border border-white/15 flex flex-col justify-between h-[215px]">
+                    <div onclick="event.stopPropagation(); toggleFlip('${post.id}')" class="flip-container flex-1 min-h-0 flex flex-col justify-center my-auto ${flipped ? 'flipped' : ''}">
+                        <div class="flip-inner h-[220px]">
+                            <div class="flip-front p-4 bg-[#181C28] border border-white/15 flex flex-col justify-between h-[220px]">
                                 <div class="flex items-center justify-between">
-                                    <span class="px-2 py-0.5 rounded-lg bg-rose-500/15 text-[11px] font-extrabold text-rose-400">${w.frontTitle || 'MÝTUS'}</span>
+                                    <span class="px-2 py-0.5 rounded-lg bg-rose-500/15 text-[11px] font-bold text-rose-400">${w.frontTitle || 'MÝTUS'}</span>
                                     <span class="text-[11px] font-semibold text-slate-400">Ťukni a otoč ↻</span>
                                 </div>
-                                <p class="text-[15.5px] font-bold leading-[1.48] text-white my-auto">
+                                <p class="text-[16px] font-semibold leading-relaxed text-white my-auto">
                                     ${w.frontText}
                                 </p>
                                 <div class="text-[11px] text-slate-400">Over si skutočnosť →</div>
                             </div>
-                            <div class="flip-back p-4 bg-indigo-500/20 border-2 border-[#6366F1] flex flex-col justify-between h-[215px]">
-                                <span class="px-2 py-0.5 rounded-lg bg-[#22D3EE]/20 text-[11px] font-extrabold text-[#22D3EE] w-fit">${w.backTitle || 'REALITA'}</span>
-                                <p class="text-[15.5px] font-bold leading-[1.48] text-white my-auto">
+                            <div class="flip-back p-4 bg-indigo-500/20 border-2 border-[#6366F1] flex flex-col justify-between h-[220px]">
+                                <span class="px-2 py-0.5 rounded-lg bg-[#22D3EE]/20 text-[11px] font-bold text-[#22D3EE] w-fit">${w.backTitle || 'REALITA'}</span>
+                                <p class="text-[16px] font-semibold leading-relaxed text-white my-auto">
                                     ${w.backText}
                                 </p>
                                 <div class="text-[11px] text-indigo-200">Ťukni znova pre návrat ↺</div>
@@ -1739,18 +2109,18 @@
             if (w.type === "reveal") {
                 const revealed = Boolean(state.revealedCards[post.id]);
                 return `
-                    <div onclick="event.stopPropagation()" class="flex-1 min-h-0 max-h-[250px] flex flex-col justify-between p-4 rounded-2xl bg-[#181C28] border border-white/[0.08] gap-3 my-auto cursor-default overflow-hidden">
-                        <p class="text-[14.5px] leading-[1.52] text-slate-200">
+                    <div onclick="event.stopPropagation()" class="flex-1 min-h-0 flex flex-col justify-center p-4 rounded-2xl bg-[#181C28] border border-white/[0.08] gap-3 my-auto cursor-default overflow-hidden">
+                        <p class="text-[15.5px] leading-relaxed text-slate-200">
                             Skús si najprv v hlave tipnúť odpoveď a potom kliknutím odhaľ skrytý princíp:
                         </p>
 
                         ${!revealed ? `
                             <button onclick="revealConclusion('${post.id}')"
-                                    class="w-full py-3.5 px-4 rounded-xl bg-[#6366F1] hover:bg-[#5558E6] text-white text-sm font-extrabold shadow-lg shadow-indigo-500/25 transition my-auto">
+                                    class="w-full py-3.5 px-4 rounded-xl bg-[#6366F1] hover:bg-[#5558E6] text-white text-sm font-bold shadow-lg shadow-indigo-500/25 transition">
                                 ${w.buttonText || 'Odhaľ pointu ✨'}
                             </button>
                         ` : `
-                            <div class="p-3.5 rounded-xl bg-[#131620] border border-[#22D3EE]/50 text-[14.5px] font-semibold text-white leading-[1.52] my-auto">
+                            <div class="p-3.5 rounded-xl bg-[#131620] border border-[#22D3EE]/50 text-[15px] font-medium text-white leading-relaxed">
                                 ${w.answer}
                             </div>
                         `}
@@ -1762,7 +2132,7 @@
                 const quotes = w.quotes || (w.quote ? [w.quote] : []);
                 const savedNote = state.userData.notes[post.id] || "";
                 return `
-                    <div onclick="event.stopPropagation()" class="flex-1 min-h-0 max-h-[260px] flex flex-col justify-center gap-2.5 my-auto cursor-default overflow-hidden">
+                    <div onclick="event.stopPropagation()" class="flex-1 min-h-0 flex flex-col justify-center gap-2.5 my-auto cursor-default overflow-hidden">
                         ${quotes.map((q, idx) => {
                             const active = savedNote.includes(q);
                             return `
@@ -1772,10 +2142,10 @@
                                                 ? 'bg-amber-400/15 border-amber-400/70 text-amber-100'
                                                 : 'bg-[#181C28] hover:bg-[#202636] border-white/[0.08] text-slate-100'
                                         }">
-                                    <div class="text-[11px] font-extrabold mb-1 ${active ? 'text-amber-300' : 'text-[#22D3EE]'}">
+                                    <div class="text-[11px] font-bold mb-1 ${active ? 'text-amber-300' : 'text-[#22D3EE]'}">
                                         ${active ? '✓ Uložené v Poznámkach' : '🖊️ Ťukni pre uloženie citátu'}
                                     </div>
-                                    <p class="text-[14px] italic font-medium leading-[1.48]">${q}</p>
+                                    <p class="text-[14.5px] italic font-medium leading-snug">${q}</p>
                                 </button>
                             `;
                         }).join('')}
@@ -1791,10 +2161,10 @@
                     if (val >= s.at) activeStop = s;
                 }
                 return `
-                    <div onclick="event.stopPropagation()" class="flex-1 min-h-0 max-h-[250px] flex flex-col justify-between p-3.5 rounded-2xl bg-[#181C28] border border-white/[0.08] gap-2.5 my-auto cursor-default overflow-hidden">
-                        <div class="text-[14.5px] font-bold text-white">Posuň mierku a porovnaj realitu:</div>
-                        <div class="space-y-2 my-auto">
-                            <div class="flex justify-between text-[11px] font-mono text-slate-400 gap-2">
+                    <div onclick="event.stopPropagation()" class="flex-1 min-h-0 flex flex-col justify-center p-3.5 rounded-2xl bg-[#181C28] border border-white/[0.08] gap-3 my-auto cursor-default overflow-hidden">
+                        <div class="text-[15.5px] font-bold text-white">Posuň mierku a porovnaj realitu:</div>
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-[11px] text-slate-400 gap-2">
                                 <span>${w.minLabel}</span>
                                 <span class="text-right">${w.maxLabel}</span>
                             </div>
@@ -1803,8 +2173,8 @@
                                    class="figma-slider">
                         </div>
                         <div class="p-3 rounded-xl bg-[#131620] border border-white/[0.08] space-y-1">
-                            <div id="scale-lbl-${post.id}" class="text-sm font-extrabold text-[#22D3EE]">${activeStop.label}</div>
-                            <div id="scale-desc-${post.id}" class="text-[13.5px] text-slate-200 leading-[1.45]">${activeStop.desc}</div>
+                            <div id="scale-lbl-${post.id}" class="text-sm font-bold text-[#22D3EE]">${activeStop.label}</div>
+                            <div id="scale-desc-${post.id}" class="text-[14px] text-slate-200 leading-snug">${activeStop.desc}</div>
                         </div>
                     </div>
                 `;
@@ -1812,17 +2182,16 @@
             return "";
         }
 
-        // TAKEAWAY PAGE: Pointa & Prax
-        function buildPage3HTML(post) {
+        function buildTakeawayPageHTML(post) {
             return `
                 <div class="flex-1 min-h-0 flex flex-col justify-center gap-3 overflow-hidden">
-                    <p class="text-[15px] leading-[1.58] text-slate-200">
+                    <p class="text-[16px] sm:text-[17px] leading-relaxed text-slate-200">
                         ${post.p3Paragraph || ""}
                     </p>
 
-                    <div class="p-3 rounded-xl bg-indigo-500/15 border border-indigo-500/35 space-y-1">
-                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#22D3EE]">💡 Čo si z toho zapamätať</div>
-                        <p class="text-[13.5px] font-semibold leading-[1.45] text-white">
+                    <div class="p-3.5 rounded-2xl bg-indigo-500/15 border border-indigo-500/35 space-y-1">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-[#22D3EE]">💡 Čo si z toho zapamätať</div>
+                        <p class="text-[14.5px] font-medium leading-snug text-white">
                             ${post.takeaway || ""}
                         </p>
                     </div>
@@ -1837,7 +2206,7 @@
             const node = document.getElementById(`snap-${postId}`);
             if (!post || !node) return;
             const wrap = document.createElement('div');
-            wrap.innerHTML = buildSnapCardHTML(post, idx + 1, filtered.length);
+            wrap.innerHTML = buildSnapCardHTML(post, idx + 1);
             node.replaceWith(wrap.firstElementChild);
             lucide.createIcons();
         }
@@ -1868,7 +2237,7 @@
         };
 
         window.stepPostPage = function(postId, delta) {
-            const pages = state.dynamicPagesMap[postId] || [];
+            const pages = state.storyPagesMap[postId] || [];
             const maxIdx = Math.max(0, pages.length - 1);
             const cur = state.pageMap[postId] || 0;
             const next = Math.max(0, Math.min(maxIdx, cur + delta));
@@ -2012,7 +2381,7 @@
             const available = state.knownHandles.filter(h => h !== myHandle);
             contactsBox.innerHTML = available.map(h => `
                 <button type="button" onclick="document.getElementById('share-recipient').value = '${h}'"
-                        class="px-2.5 py-1 rounded-lg bg-[#181C28] hover:bg-indigo-500/20 border border-white/[0.08] hover:border-[#6366F1] text-xs font-mono text-slate-200 transition">
+                        class="px-2.5 py-1 rounded-lg bg-[#181C28] hover:bg-indigo-500/20 border border-white/[0.08] hover:border-[#6366F1] text-xs text-slate-200 transition">
                     ${h}
                 </button>
             `).join('');
@@ -2033,6 +2402,9 @@
                 postTitle: post.title,
                 postCategory: post.category,
                 postEmoji: post.emoji || "📖",
+                quickFact: post.quickFact || "",
+                p1Paragraphs: post.p1Paragraphs || [],
+                takeaway: post.takeaway || "",
                 senderHandle,
                 recipient,
                 message: message || "Toto si určite prečítaj!",
@@ -2059,7 +2431,7 @@
         window.copyPostSummary = function() {
             const post = state.posts.find(p => p.id === state.activePostId);
             if (!post) return;
-            const text = `📖 SmarTok: ${post.title}\n\n⚡ ${post.quickFact}\n\n${(post.p1Paragraphs || []).join('\n\n')}\n\n💡 ${post.takeaway}`;
+            const text = `📖 SmarTok: ${post.title}\n\n⚡ ${post.quickFact}\n\n${stripHtml((post.p1Paragraphs || []).join('\n\n'))}\n\n💡 ${post.takeaway}`;
             const ta = document.createElement('textarea');
             ta.value = text;
             document.body.appendChild(ta);
@@ -2070,11 +2442,38 @@
         };
 
         // =========================================================
-        // 8. KNIŽNICA & DORUČENÉ VIEWS
+        // 8. KNIŽNICA, READER MODAL & DORUČENÉ VIEWS
         // =========================================================
         window.setLibrarySubtab = function(tab) {
             state.librarySubtab = tab;
             renderLibrary();
+        };
+
+        window.openStoryReaderModal = function(postOrMsg) {
+            document.getElementById('reader-cat').textContent = `${postOrMsg.emoji || postOrMsg.postEmoji || '📖'} ${postOrMsg.category || postOrMsg.postCategory || 'Zaujímavosť'}`;
+            document.getElementById('reader-title').textContent = postOrMsg.title || postOrMsg.postTitle || "";
+
+            const paras = postOrMsg.p1Paragraphs || [];
+            const fact = postOrMsg.quickFact || "";
+            const takeaway = postOrMsg.takeaway || "";
+
+            document.getElementById('reader-body').innerHTML = `
+                ${fact ? `<div class="p-3 rounded-2xl bg-[#181C28] border-l-[3px] border-[#22D3EE] text-sm font-medium text-white">⚡ ${fact}</div>` : ''}
+                ${paras.map(p => `<p>${p}</p>`).join('')}
+                ${takeaway ? `<div class="p-3 rounded-2xl bg-indigo-500/15 border border-indigo-500/35 text-sm text-white">💡 ${takeaway}</div>` : ''}
+            `;
+
+            const targetId = postOrMsg.id || postOrMsg.postId;
+            const jumpBtn = document.getElementById('reader-jump-btn');
+            const existsInFeed = state.posts.some(p => p.id === targetId);
+            jumpBtn.classList.toggle('hidden', !existsInFeed);
+            jumpBtn.onclick = () => {
+                closeModal('modal-reader');
+                window.jumpToFeedPost(targetId);
+            };
+
+            document.getElementById('modal-reader').classList.remove('hidden');
+            lucide.createIcons();
         };
 
         function renderLibrary() {
@@ -2095,7 +2494,7 @@
                             <span class="text-xs font-bold text-[#818CF8]">${p.emoji || '📖'} ${p.category}</span>
                             <h4 class="font-bold text-base text-white truncate mt-0.5">${p.title}</h4>
                         </div>
-                        <button onclick="jumpToFeedPost('${p.id}')" class="shrink-0 px-3.5 py-2 rounded-xl bg-[#6366F1] text-white text-xs font-bold">Čítať</button>
+                        <button onclick="openSavedById('${p.id}')" class="shrink-0 px-3.5 py-2 rounded-xl bg-[#6366F1] text-white text-xs font-bold">Čítať</button>
                     </div>
                 `).join('');
             } else {
@@ -2112,7 +2511,7 @@
                                 <span class="text-xs font-bold text-[#22D3EE] truncate">${post?.title || 'Uložená poznámka'}</span>
                                 <div class="flex items-center gap-2 shrink-0">
                                     <button onclick="openNoteModal('${postId}')" class="text-xs text-slate-400 hover:text-white underline">Upraviť</button>
-                                    ${post ? `<button onclick="jumpToFeedPost('${postId}')" class="text-xs text-[#818CF8] font-bold">Otvoriť</button>` : ''}
+                                    ${post ? `<button onclick="openSavedById('${postId}')" class="text-xs text-[#818CF8] font-bold">Otvoriť</button>` : ''}
                                 </div>
                             </div>
                             <p class="text-sm text-slate-200 whitespace-pre-wrap leading-relaxed">${note}</p>
@@ -2121,6 +2520,11 @@
                 }).join('');
             }
         }
+
+        window.openSavedById = function(postId) {
+            const post = state.posts.find(p => p.id === postId);
+            if (post) window.openStoryReaderModal(post);
+        };
 
         function renderInbox() {
             const list = document.getElementById('inbox-list');
@@ -2155,19 +2559,27 @@
                             <div class="font-bold text-base text-white truncate">${m.postEmoji || '📖'} ${m.postTitle}</div>
                             <div class="text-xs italic text-slate-300 truncate">„${m.message}“</div>
                         </div>
-                        <button onclick="openInboxPost('${m.id}', '${m.postId}')" class="shrink-0 px-3.5 py-2 rounded-xl bg-[#6366F1] text-white text-xs font-bold">Čítať</button>
+                        <button onclick="openInboxMsg('${m.id}')" class="shrink-0 px-3.5 py-2 rounded-xl bg-[#6366F1] text-white text-xs font-bold">Čítať</button>
                     </div>
                 `;
             }).join('');
         }
 
-        window.openInboxPost = function(msgId, postId) {
+        window.openInboxMsg = function(msgId) {
+            const msg = state.inbox.find(m => m.id === msgId);
+            if (!msg) return;
             if (!state.userData.readInboxIds.includes(msgId)) {
                 state.userData.readInboxIds.push(msgId);
                 persistAccountUserData();
                 updateBadgesAndStats();
+                renderInbox();
             }
-            window.jumpToFeedPost(postId);
+            const feedPost = state.posts.find(p => p.id === msg.postId);
+            if (feedPost) {
+                window.jumpToFeedPost(feedPost.id);
+            } else {
+                window.openStoryReaderModal(msg);
+            }
         };
 
         window.markAllInboxRead = function() {
@@ -2190,7 +2602,6 @@
             setTimeout(() => {
                 const el = document.getElementById(`snap-${postId}`);
                 if (el) el.scrollIntoView({ behavior: 'smooth' });
-                else showToast("Tento príspevok bol zo staršej dennej edície.", "info");
             }, 60);
         };
 
