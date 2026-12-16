@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="sk" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SmarTok — Múdre scrollovanie</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter (Figma), Newsreader (E-Kniha), Space Mono & Press Start 2P (Pixel) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Press+Start+2P&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* =========================================================
+           THEME VARIABLES (Figma Dark, E-Kniha Paper, Pixel Retro)
+           ========================================================= */
+        :root, [data-theme="dark"] {
+            --bg-app: #0d0e11;
+            --bg-sidebar: #13151a;
+            --bg-card: #181a20;
+            --bg-elevated: #22252e;
+            --bg-pill: rgba(255, 255, 255, 0.06);
+            --border-color: rgba(255, 255, 255, 0.09);
+            --border-strong: rgba(255, 255, 255, 0.18);
+            --text-primary: #f4f4f6;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --accent: #7c5cff;
+            --accent-hover: #6a46ff;
+            --accent-soft: rgba(124, 92, 255, 0.15);
+            --highlight-bg: rgba(250, 204, 21, 0.22);
+            --highlight-text: #fde047;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-reading: 'Inter', sans-serif;
+            --radius-card: 24px;
+            --radius-btn: 14px;
+            --card-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.65);
+        }
+
+        [data-theme="paper"] {
+            --bg-app: #f3efe6;
+            --bg-sidebar: #ebe5d8;
+            --bg-card: #fdfbf7;
+            --bg-elevated: #f5f0e6;
+            --bg-pill: rgba(44, 38, 30, 0.06);
+            --border-color: rgba(44, 38, 30, 0.12);
+            --border-strong: rgba(44, 38, 30, 0.22);
+            --text-primary: #26211b;
+            --text-secondary: #5c5346;
+            --text-muted: #8a7f70;
+            --accent: #b45309;
+            --accent-hover: #92400e;
+            --accent-soft: rgba(180, 83, 9, 0.12);
+            --highlight-bg: rgba(245, 158, 11, 0.25);
+            --highlight-text: #78350f;
+            --font-sans: 'Inter', sans-serif;
+            --font-reading: 'Newsreader', Georgia, serif;
+            --radius-card: 20px;
+            --radius-btn: 12px;
+            --card-shadow: 0 20px 50px -15px rgba(60, 45, 25, 0.14);
+        }
+
+        [data-theme="pixel"] {
+            --bg-app: #12101c;
+            --bg-sidebar: #1a162b;
+            --bg-card: #211d36;
+            --bg-elevated: #2c2647;
+            --bg-pill: rgba(0, 255, 170, 0.08);
+            --border-color: #4a3f78;
+            --border-strong: #00ffaa;
+            --text-primary: #f0f4ff;
+            --text-secondary: #b4b0d4;
+            --text-muted: #7e77a8;
+            --accent: #00ffaa;
+            --accent-hover: #00d990;
+            --accent-soft: rgba(0, 255, 170, 0.15);
+            --highlight-bg: rgba(255, 0, 128, 0.28);
+            --highlight-text: #ff7ac6;
+            --font-sans: 'Space Mono', monospace;
+            --font-reading: 'Space Mono', monospace;
+            --radius-card: 6px;
+            --radius-btn: 4px;
+            --card-shadow: 6px 6px 0px #00ffaa;
+        }
+
+        /* Base Styling */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* Pixel theme specific overrides */
+        [data-theme="pixel"] .pixel-heading {
+            font-family: 'Press Start 2P', monospace;
+            line-height: 1.5;
+            letter-spacing: -0.02em;
+        }
+        [data-theme="pixel"] .ebook-card {
+            border: 2px solid var(--border-strong);
+        }
+        [data-theme="pixel"] .accent-btn {
+            color: #0d0e11 !important;
+            font-weight: 700;
+            box-shadow: 3px 3px 0px #ff0080;
+        }
+
+        .reading-font {
+            font-family: var(--font-reading);
+        }
+
+        /* Snap Scroll Feed */
+        .snap-feed {
+            height: 100%;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+        }
+        .snap-feed::-webkit-scrollbar {
+            display: none;
+        }
+
+        .snap-item {
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            min-height: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 72px 16px 84px 16px;
+        }
+
+        @media (min-width: 768px) {
+            .snap-item {
+                padding: 80px 24px 32px 24px;
+            }
+        }
+
+        .ebook-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-card);
+            box-shadow: var(--card-shadow);
+            transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+        }
+
+        /* Hide scrollbars on horizontal category bar */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* 3D Flip Card Animation */
+        .flip-container {
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .flip-inner {
+            position: relative;
+            width: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-container.flipped .flip-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-front, .flip-back {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 16px;
+        }
+        .flip-back {
+            position: absolute;
+            inset: 0;
+            transform: rotateY(180deg);
+        }
+
+        /* Highlightable Sentence */
+        .highlight-sentence {
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 6px;
+            border-bottom: 2px dashed var(--accent);
+            transition: all 0.2s ease;
+        }
+        .highlight-sentence:hover {
+            background-color: var(--accent-soft);
+        }
+        .highlight-sentence.highlighted {
+            background-color: var(--highlight-bg);
+            color: var(--highlight-text);
+            border-bottom-style: solid;
+            border-bottom-color: var(--highlight-text);
+        }
+
+        /* Custom Range Slider */
+        input[type="range"].smart-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--bg-elevated);
+            outline: none;
+        }
+        input[type="range"].smart-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            border: 3px solid var(--bg-card);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        /* Toast Animation */
+        @keyframes slideDownFade {
+            from { opacity: 0; transform: translate(-50%, -16px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .toast-anim {
+            animation: slideDownFade 0.25s ease forwards;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col md:flex-row">
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] pointer-events-none flex flex-col gap-2 w-[90%] max-w-sm"></div>
+
+    <!-- ==================== DESKTOP LEFT SIDEBAR ==================== -->
+    <aside class="hidden md:flex flex-col w-64 lg:w-72 h-full shrink-0 border-r z-30 p-5 justify-between"
+           style="background-color: var(--bg-sidebar); border-color: var(--border-color);">
+        <div>
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3 mb-8 px-2">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white shadow-lg accent-btn"
+                     style="background-color: var(--accent);">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight pixel-heading">SmarTok</h1>
+                    <p class="text-xs" style="color: var(--text-muted);">Múdre scrollovanie</p>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="space-y-1.5" id="desktop-nav">
+                <button onclick="switchTab('feed')" data-tab="feed" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium transition-all text-left">
+                    <i data-lucide="compass" class="w-5 h-5"></i>
+                    <span>Objavuj</span>
+                </button>
+                <button onclick="switchTab('library')" data-tab="library" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium transition-all text-left">
+                    <i data-lucide="bookmark" class="w-5 h-5"></i>
+                    <span>Knižnica</span>
+                    <span id="nav-saved-count" class="ml-auto text-xs px-2 py-0.5 rounded-full font-semibold" style="background-color: var(--bg-pill); color: var(--text-secondary);">0</span>
+                </button>
+                <button onclick="switchTab('inbox')" data-tab="inbox" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium transition-all text-left">
+                    <i data-lucide="inbox" class="w-5 h-5"></i>
+                    <span>Doručené</span>
+                    <span id="nav-inbox-count" class="ml-auto text-xs px-2 py-0.5 rounded-full font-semibold hidden" style="background-color: var(--accent); color: #fff;">0</span>
+                </button>
+                <button onclick="openCreateModal()" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl font-semibold transition-all text-left mt-3 accent-btn text-white"
+                        style="background-color: var(--accent);">
+                    <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                    <span>Pridať zaujímavosť</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Bottom Section: Theme Switcher + User Profile -->
+        <div class="space-y-4">
+            <!-- Vibe / Style Switcher -->
+            <div class="p-3 rounded-2xl border" style="background-color: var(--bg-elevated); border-color: var(--border-color);">
+                <div class="text-[11px] uppercase tracking-wider font-semibold mb-2 px-1" style="color: var(--text-muted);">Štýl rozhrania</div>
+                <div class="grid grid-cols-3 gap-1">
+                    <button onclick="setTheme('dark')" data-theme-btn="dark" class="theme-btn text-xs py-1.5 rounded-lg font-medium transition-all">Dark</button>
+                    <button onclick="setTheme('paper')" data-theme-btn="paper" class="theme-btn text-xs py-1.5 rounded-lg font-medium transition-all">E-Kniha</button>
+                    <button onclick="setTheme('pixel')" data-theme-btn="pixel" class="theme-btn text-xs py-1.5 rounded-lg font-medium transition-all">Pixel</button>
+                </div>
+            </div>
+
+            <!-- User Card / Login Trigger -->
+            <div onclick="switchTab('profile')" class="flex items-center gap-3 p-2.5 rounded-2xl border cursor-pointer transition-all hover:opacity-90"
+                 style="background-color: var(--bg-card); border-color: var(--border-color);">
+                <div id="sidebar-avatar" class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm shrink-0"
+                     style="background-color: var(--accent-soft); color: var(--accent);">
+                    H
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div id="sidebar-username" class="text-sm font-semibold truncate">Hosť</div>
+                    <div id="sidebar-xp" class="text-xs truncate" style="color: var(--text-muted);">0 XP • 🔥 1 deň</div>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 shrink-0" style="color: var(--text-muted);"></i>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="flex-1 relative h-full overflow-hidden flex flex-col">
+
+        <!-- TOP FLOATING HEADER (Feed Category Bar + Mobile Theme/Auth) -->
+        <header id="feed-header" class="absolute top-0 left-0 right-0 z-20 px-4 py-3 flex items-center justify-between gap-3 pointer-events-none"
+                style="background: linear-gradient(to bottom, var(--bg-app) 45%, transparent);">
+            <!-- Mobile Brand -->
+            <div class="flex md:hidden items-center gap-2 pointer-events-auto shrink-0">
+                <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white accent-btn" style="background-color: var(--accent);">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                </div>
+                <span class="font-extrabold text-base tracking-tight pixel-heading">SmarTok</span>
+            </div>
+
+            <!-- Category Pills -->
+            <div id="category-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pointer-events-auto py-1 md:mx-auto">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Quick Auth / Theme Button on Mobile -->
+            <div class="flex items-center gap-2 pointer-events-auto shrink-0">
+                <button onclick="cycleTheme()" title="Zmeniť štýl" class="md:hidden w-9 h-9 rounded-xl border flex items-center justify-center"
+                        style="background-color: var(--bg-card); border-color: var(--border-color);">
+                    <i data-lucide="palette" class="w-4 h-4"></i>
+                </button>
+                <button id="header-auth-btn" onclick="openAuthModal()" class="text-xs font-semibold px-3.5 py-2 rounded-xl border transition-all"
+                        style="background-color: var(--bg-card); border-color: var(--border-strong);">
+                    Prihlásiť sa
+                </button>
+            </div>
+        </header>
+
+        <!-- ==================== VIEW 1: FEED (SNAP SCROLL) ==================== -->
+        <section id="view-feed" class="snap-feed w-full h-full">
+            <!-- Populated dynamically with Zaujímavosti cards -->
+        </section>
+
+        <!-- ==================== VIEW 2: KNIŽNICA (LIBRARY) ==================== -->
+        <section id="view-library" class="hidden w-full h-full overflow-y-auto px-4 md:px-10 pt-20 pb-24">
+            <div class="max-w-4xl mx-auto">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-extrabold pixel-heading">Moja Knižnica</h2>
+                        <p class="text-sm mt-1" style="color: var(--text-secondary);">Uložené zaujímavosti, osobné poznámky a podčiarknuté citáty.</p>
+                    </div>
+                    <div class="flex gap-2 p-1 rounded-xl border self-start" style="background-color: var(--bg-card); border-color: var(--border-color);">
+                        <button onclick="setLibrarySubtab('saved')" id="lib-tab-saved" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all">Uložené</button>
+                        <button onclick="setLibrarySubtab('notes')" id="lib-tab-notes" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all">Poznámky</button>
+                        <button onclick="setLibrarySubtab('highlights')" id="lib-tab-highlights" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all">Citáty</button>
+                    </div>
+                </div>
+                <div id="library-content" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 3: DORUČENÉ (INBOX) ==================== -->
+        <section id="view-inbox" class="hidden w-full h-full overflow-y-auto px-4 md:px-10 pt-20 pb-24">
+            <div class="max-w-3xl mx-auto">
+                <div class="mb-6">
+                    <h2 class="text-2xl md:text-3xl font-extrabold pixel-heading">Doručené zaujímavosti</h2>
+                    <p class="text-sm mt-1" style="color: var(--text-secondary);">Zaujímavosti, ktoré ti poslali priatelia, alebo ktoré si poslal ty.</p>
+                </div>
+                <div id="inbox-content" class="space-y-4">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 4: PROFIL ==================== -->
+        <section id="view-profile" class="hidden w-full h-full overflow-y-auto px-4 md:px-10 pt-20 pb-24">
+            <div class="max-w-2xl mx-auto space-y-6">
+                <!-- Profile Header Card -->
+                <div class="ebook-card p-6 flex flex-col sm:flex-row items-center gap-5">
+                    <div id="profile-avatar" class="w-20 h-20 rounded-2xl flex items-center justify-center text-3xl font-extrabold shrink-0"
+                         style="background-color: var(--accent-soft); color: var(--accent);">
+                        H
+                    </div>
+                    <div class="flex-1 text-center sm:text-left min-w-0">
+                        <h2 id="profile-name" class="text-2xl font-extrabold truncate">Hosť</h2>
+                        <p id="profile-email" class="text-sm truncate" style="color: var(--text-secondary);">Neprihlásený účet (dočasná relácia)</p>
+                        <p id="profile-uid" class="text-[11px] font-mono mt-1 opacity-70 truncate"></p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="profile-auth-btn" onclick="openAuthModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white accent-btn"
+                                style="background-color: var(--accent);">
+                            Prihlásiť sa
+                        </button>
+                        <button id="profile-logout-btn" onclick="handleLogout()" class="hidden px-4 py-2.5 rounded-xl text-sm font-semibold border"
+                                style="border-color: var(--border-strong);">
+                            Odhlásiť
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="ebook-card p-4 text-center">
+                        <div class="text-2xl font-extrabold" id="stat-read" style="color: var(--accent);">0</div>
+                        <div class="text-xs mt-1" style="color: var(--text-secondary);">Prečítaných</div>
+                    </div>
+                    <div class="ebook-card p-4 text-center">
+                        <div class="text-2xl font-extrabold text-amber-400" id="stat-streak">1 🔥</div>
+                        <div class="text-xs mt-1" style="color: var(--text-secondary);">Denný streak</div>
+                    </div>
+                    <div class="ebook-card p-4 text-center">
+                        <div class="text-2xl font-extrabold text-emerald-400" id="stat-xp">0 XP</div>
+                        <div class="text-xs mt-1" style="color: var(--text-secondary);">Získané body</div>
+                    </div>
+                </div>
+
+                <!-- Vibe Switcher Card -->
+                <div class="ebook-card p-5">
+                    <h3 class="font-bold text-base mb-1">Vizuálny štýl (Vibe Switcher)</h3>
+                    <p class="text-xs mb-4" style="color: var(--text-secondary);">Prispôsob si SmarTok podľa nálady — moderný Figma Dark, teplý papier ako e-kniha alebo retro Pixel.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <button onclick="setTheme('dark')" data-theme-btn="dark" class="theme-btn p-3.5 rounded-xl border text-left transition-all">
+                            <div class="font-bold text-sm">Tmavý (Figma Dark)</div>
+                            <div class="text-xs opacity-75 mt-0.5">Čistý kontrast a fokus</div>
+                        </button>
+                        <button onclick="setTheme('paper')" data-theme-btn="paper" class="theme-btn p-3.5 rounded-xl border text-left transition-all">
+                            <div class="font-bold text-sm">E-Kniha (Papier)</div>
+                            <div class="text-xs opacity-75 mt-0.5">Teplý tón a pätkové písmo</div>
+                        </button>
+                        <button onclick="setTheme('pixel')" data-theme-btn="pixel" class="theme-btn p-3.5 rounded-xl border text-left transition-all">
+                            <div class="font-bold text-sm">Pixel (Retro)</div>
+                            <div class="text-xs opacity-75 mt-0.5">Neónové hrany a 8-bit vibe</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 border-t px-2 py-2 flex items-center justify-around"
+         style="background-color: var(--bg-sidebar); border-color: var(--border-color);">
+        <button onclick="switchTab('feed')" data-tab="feed" class="nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-medium">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+            <span>Objavuj</span>
+        </button>
+        <button onclick="switchTab('library')" data-tab="library" class="nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-medium">
+            <i data-lucide="bookmark" class="w-5 h-5"></i>
+            <span>Knižnica</span>
+        </button>
+        <button onclick="openCreateModal()" class="flex flex-col items-center justify-center w-12 h-10 rounded-2xl text-white accent-btn shadow-md"
+                style="background-color: var(--accent);">
+            <i data-lucide="plus" class="w-6 h-6"></i>
+        </button>
+        <button onclick="switchTab('inbox')" data-tab="inbox" class="nav-btn relative flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-medium">
+            <i data-lucide="inbox" class="w-5 h-5"></i>
+            <span>Doručené</span>
+        </button>
+        <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-medium">
+            <i data-lucide="user" class="w-5 h-5"></i>
+            <span>Profil</span>
+        </button>
+    </nav>
+
+    <!-- ==================== MODAL: PRIHLÁSENIE / REGISTRÁCIA ==================== -->
+    <div id="modal-auth" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="ebook-card w-full max-w-md p-6 relative">
+            <button onclick="closeModal('modal-auth')" class="absolute top-4 right-4 p-2 rounded-xl hover:opacity-75" style="background-color: var(--bg-pill);">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white accent-btn" style="background-color: var(--accent);">
+                    <i data-lucide="user-check" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 id="auth-modal-title" class="text-xl font-extrabold">Prihlásenie do SmarToku</h3>
+                    <p class="text-xs" style="color: var(--text-secondary);">Ukladaj si zaujímavosti, poznámky a posielaj ich priateľom.</p>
+                </div>
+            </div>
+
+            <div class="flex gap-2 p-1 rounded-xl border mb-5" style="background-color: var(--bg-elevated); border-color: var(--border-color);">
+                <button onclick="setAuthMode('login')" id="auth-tab-login" class="flex-1 py-2 text-xs font-semibold rounded-lg transition-all">Prihlásiť sa</button>
+                <button onclick="setAuthMode('register')" id="auth-tab-register" class="flex-1 py-2 text-xs font-semibold rounded-lg transition-all">Vytvoriť účet</button>
+            </div>
+
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+                <div id="auth-name-field" class="hidden">
+                    <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Tvoje meno alebo prezývka</label>
+                    <input type="text" id="auth-name" placeholder="napr. Lukáš" class="w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none"
+                           style="background-color: var(--bg-elevated); border-color: var(--border-color); color: var(--text-primary);">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">E-mailová adresa</label>
+                    <input type="email" id="auth-email" required placeholder="tvoj@email.sk" class="w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none"
+                           style="background-color: var(--bg-elevated); border-color: var(--border-color); color: var(--text-primary);">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Heslo (min. 6 znakov)</label>
+                    <input type="password" id="auth-password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none"
+                           style="background-color: var(--bg-elevated); border-color: var(--border-color); color: var(--text-primary);">
+                </div>
+                <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl font-bold text-sm text-white accent-btn mt-2"
+                        style="background-color: var(--accent);">
+                    Prihlásiť sa
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: POSLAŤ ZAUJÍMAVOSŤ ==================== -->
+    <div id="modal-send" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="ebook-card w-full max-w-md p-6 relative">
+            <button onclick="closeModal('modal-send')" class="absolute top-4 right-4 p-2 rounded-xl" style="background-color: var(--bg-pill);">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <h3 class="text-lg font-extrabold mb-1">Poslať zaujímavosť</h3>
+            <p id="send-post-title" class="text-xs mb-4 truncate" style="color: var(--accent);"></p>
+
+            <form onsubmit="handleSendPost(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Komu (e-mail alebo prezývka priateľa)</label>
+                    <input type="text" id="send-recipient" required placeholder="napr. jana@email.sk alebo @jana" class="w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none"
+                           style="background-color: var(--bg-elevated); border-color: var(--border-color); color: var(--text-primary);">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Krátky odkaz (voliteľné)</label>
+                    <input type="text" id="send-message" placeholder="Toto si musíš prečítať!" class="w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none"
+                           style="background-color: var(--bg-elevated); border-color: var(--border-color); color: var(--text-primary);">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl font-bold text-sm text-white accent-btn flex items-center justify-center gap-2"
+                        style="background-color: var(--accent);">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    <span>Odoslať do SmarToku</span>
+                </button>
+            </form>
+
+            <div class="my-4 flex items-center gap-3">
+                <div class="h-px flex-1" style="background-color: var(--border-color);"></div>
+                <span class="text-xs" style="color: var(--text-muted);">alebo</span>
+                <div class="h-px flex-1" style="background-color: var(--border-color);"></div>
+            </div>
+
+            <button onclick="copyShareLink()" class="w-full py-2.5 rounded-xl font-semibold text-sm border flex items-center justify-center gap-2 transition-all hover:opacity-80"
+                    style="background-color: var(--bg-elevated); border-color: var(--border-strong);">
+                <i data-lucide="link" class="w-4 h-4"></i>
+                <span>Kopírovať odkaz na zaujímavosť</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== DRAWER: OSOBNÁ POZNÁMKA ==================== -->
+    <div id="modal-note" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm">
+        <div class="ebook-card w-full sm:max-w-md p-6 rounded-b-none sm:rounded-3xl relative">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h3 class="text-lg font-extrabold">Moja poznámka</h3>
+                    <p id="note-post-title" class="text-xs truncate max-w-[260px]" style="color: var(--text-secondary);"></p>
+                </div>
+                <button onclick="closeModal('modal-note')" class="p-2 rounded-xl" style="background-color: var(--bg-pill);">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <textarea id="note-textarea" rows="5" placeholder="Zapíš si hlavnú myšlienku, nápad alebo čo si chceš zapamätať..."
+                      class="w-full p-3.5 rounded-xl border text-sm outline-none resize-none mb-4"
+                      style="background-color: var(--bg-elevated); border-color: var(--border-color); color: var(--text-primary);"></textarea>
+            <button onclick="saveNote()" class="w-full py-3 rounded-xl font-bold text-sm text-white accent-btn"
+                    style="background-color: var(--accent);">
+                Uložiť poznámku
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: PRIDAŤ NOVÚ ZAUJÍMAVOSŤ ==================== -->
+    <div id="modal-create" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="ebook-card w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 relative">
+            <button onclick="closeModal('modal-create')" class="absolute top-4 right-4 p-2 rounded-xl" style="background-color: var(--bg-pill);">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <h3 class="text-xl font-extrabold mb-1">Nová Zaujímavosť</h3>
+            <p class="text-xs mb-5" style="color: var(--text-secondary);">Vytvor krátku interaktívnu e-knihu pre komunitu SmarToku.</p>
+
+            <form onsubmit="handleCreatePost(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Názov zaujímavosti</label>
+                        <input type="text" id="create-title" required placeholder="napr. Prečo mačky pradú?" class="w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none"
+                               style="background-color: var(--bg-elevated); border-color: var(--border-color); color: var(--text-primary);">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Kategória</label>
+                        <select id="create-category" class="w-full px-3 py-2.5 rounded-xl border text-sm outline-none"
+                                style="background-color: var(--bg-elevated); border-color: var(--border-color); color: var(--text-primary);">
+                            <option value="Veda">Veda</option>
+                            <option value="Psychológia">Psychológia</option>
+                            <option value="História">História</option>
+                            <option value="Vesmír">Vesmír</option>
+                            <option value="Technológie">Technológie</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Strana 1 — Úvod a háčik</label>
+                    <textarea id="create-page1" required rows="3" placeholder="Zaujímavý fakt, ktorý čitateľa okamžite vtiahne..."
+                              class="w-full p-3 rounded-xl border text-sm outline-none resize-none"
+                              style="background-color: var(--bg-elevated); border-color: var(--border-color); color: var(--text-primary);"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Strana 2 — Vysvetlenie a pointa</label>
+                    <textarea id="create-page2" required rows="3" placeholder="Ako to funguje v praxi alebo aký je vedecký dôvod..."
+                              class="w-full p-3 rounded-xl border text-sm outline-none resize-none"
+                              style="background-color: var(--bg-elevated); border-color: var(--border-color); color: var(--text-primary);"></textarea>
+                </div>
+
+                <div class="p-3.5 rounded-xl border space-y-2.5" style="background-color: var(--bg-elevated); border-color: var(--border-color);">
+                    <div class="text-xs font-bold flex items-center gap-1.5" style="color: var(--accent);">
+                        <i data-lucide="help-circle" class="w-4 h-4"></i>
+                        <span>Voliteľný rýchly kvíz na záver</span>
+                    </div>
+                    <input type="text" id="create-quiz-q" placeholder="Otázka (napr. Akú frekvenciu má mačacie pradenie?)" class="w-full px-3 py-2 rounded-lg border text-xs outline-none"
+                           style="background-color: var(--bg-card); border-color: var(--border-color); color: var(--text-primary);">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="create-quiz-a1" placeholder="Správna odpoveď" class="w-full px-3 py-2 rounded-lg border text-xs outline-none"
+                               style="background-color: var(--bg-card); border-color: var(--border-color); color: var(--text-primary);">
+                        <input type="text" id="create-quiz-a2" placeholder="Nesprávna odpoveď" class="w-full px-3 py-2 rounded-lg border text-xs outline-none"
+                               style="background-color: var(--bg-card); border-color: var(--border-color); color: var(--text-primary);">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-xl font-bold text-sm text-white accent-btn"
+                        style="background-color: var(--accent);">
+                    Publikovať do feedu
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== APPLICATION LOGIC (FIREBASE + INTERACTIVE E-BOOK) ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            signInAnonymously,
+            signInWithCustomToken,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            updateProfile,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            getDoc,
+            addDoc,
+            updateDoc,
+            onSnapshot,
+            collection
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================
+        // 1. PRE-LOADED RICH SLOVAK "ZAUJÍMAVOSTI"
+        // =========================================================
+        const DEFAULT_POSTS = [
+            {
+                id: "post-cas-spomienky",
+                category: "Psychológia",
+                readTime: "45 sek.",
+                author: "@dr_kognicia",
+                title: "Prečo čas v spomienkach plynie inak?",
+                accentEmoji: "⏳",
+                likes: 342,
+                pages: [
+                    {
+                        heading: "Paradox dovolenky",
+                        body: "Určite to poznáš: týždeň na novom mieste ubehne ako voda, no keď si naň neskôr spomínaš, zdá sa ti, že trval celú večnosť. Naopak, rutinný mesiac v práci alebo škole sa v pamäti zmrští na jediný okamih.",
+                        quote: "Mozog nemeria čas hodinami, ale hustotou nových spomienok."
+                    },
+                    {
+                        heading: "Ako mozog komprimuje rutinu",
+                        body: "Keď robíš stále to isté, tvoj mozog prepne na autopilota a neukladá detaily. Nové zážitky však vyžadujú plnú pozornosť, čím vzniká bohatá sieť neurónových stôp.",
+                        interactive: {
+                            type: "highlight",
+                            instruction: "Klikni na kľúčovú vetu nižšie a podčiarkni si ju do svojej Knižnice:",
+                            sentence: "Ak chceš, aby tvoj život pôsobil dlhší a bohatší, stačí pravidelne narúšať rutinu malými novými zážitkami."
+                        }
+                    }
+                ]
+            },
+            {
+                id: "post-chobotnice-sny",
+                category: "Veda",
+                readTime: "50 sek.",
+                author: "@morsky_atlas",
+                title: "Ako chobotnice snívajú?",
+                accentEmoji: "🐙",
+                likes: 518,
+                pages: [
+                    {
+                        heading: "Dve fázy spánku pod hladinou",
+                        body: "Dlho sa myslelo, že sny sú výsadou cicavcov a vtákov. Vedci však u chobotníc objavili striedanie tichého a aktívneho spánku, ktorý nápadne pripomína našu REM fázu.",
+                        quote: "Počas aktívneho spánku chobotnica za pár sekúnd vystrieda desiatky farieb a textúr kože."
+                    },
+                    {
+                        heading: "Kino priamo na koži",
+                        body: "Keď chobotnica spí, jej chromatofory (pigmentové bunky) sa rozsvecujú presne tak, akoby práve lovila alebo sa skrývala pred predátorom.",
+                        interactive: {
+                            type: "reveal",
+                            label: "Odhaľ pointu",
+                            prompt: "Prečo sú sny chobotníc také krátke?",
+                            answer: "Aktívny spánok chobotnice trvá len približne 1 minútu každú hodinu. Vedci predpokladajú, že si vtedy premieta krátke 'GIFká' z nedávneho lovu, aby si upevnila maskovacie vzory!"
+                        }
+                    }
+                ]
+            },
+            {
+                id: "post-alexandria",
+                category: "História",
+                readTime: "1 min.",
+                author: "@kronikar_sk",
+                title: "Knižnica v Alexandrii nezhorela naraz",
+                accentEmoji: "🏛️",
+                likes: 429,
+                pages: [
+                    {
+                        heading: "Najväčší mýtus staroveku",
+                        body: "Mnohí si predstavujú jednu apokalyptickú noc, počas ktorej v plameňoch zmizlo celé poznanie starovekého sveta a ľudstvo sa vrátilo o tisíc rokov späť. Skutočnosť bola oveľa pomalšia.",
+                        quote: "Knižnica nezanikla v jednom požiari, ale v dôsledku stáročí úpadku a škrtov v rozpočte."
+                    },
+                    {
+                        heading: "Otestuj svoj historický inštinkt",
+                        body: "Július Cézar v roku 48 pred n. l. síce omylom zapálil časť prístavných skladov so zvitkami, no samotná knižnica fungovala ešte ďalšie storočia.",
+                        interactive: {
+                            type: "flip",
+                            frontTitle: "MÝTUS",
+                            frontText: "Knižnica v Alexandrii zhorela do tla za jedinú noc a zničila jedinečné texty.",
+                            backTitle: "REALITA",
+                            backText: "Väčšina kľúčových diel už mala kópie v iných mestách (Rím, Pergamon). Knižnica postupne upadla kvôli strate kráľovského financovania a politickým zmenám."
+                        }
+                    }
+                ]
+            },
+            {
+                id: "post-obloha-fialova",
+                category: "Veda",
+                readTime: "40 sek.",
+                author: "@fyzika_hrou",
+                title: "Prečo obloha nie je fialová?",
+                accentEmoji: "🌌",
+                likes: 287,
+                pages: [
+                    {
+                        heading: "Rayleighov rozptyl klame očiam",
+                        body: "Slnečné svetlo obsahuje všetky farby dúhy. Kratšie vlnové dĺžky sa v atmosfére rozptyľujú oveľa silnejšie než dlhšie (červená či žltá).",
+                        quote: "Fialová má ešte kratšiu vlnovú dĺžku než modrá — rozptyľuje sa teda najviac!"
+                    },
+                    {
+                        heading: "Otestuj sa",
+                        body: "Ak sa fialové svetlo rozptyľuje v atmosfére ešte viac ako modré, prečo teda vidíme oblohu modrú?",
+                        interactive: {
+                            type: "quiz",
+                            question: "Čo je hlavný dôvod, prečo nevnímame oblohu ako fialovú?",
+                            options: [
+                                { text: "Ľudské oko je oveľa citlivejšie na modrú než na fialovú", correct: true },
+                                { text: "Fialové svetlo neprenikne cez ozónovú vrstvu", correct: false },
+                                { text: "Obloha odráža modrú farbu oceánov", correct: false }
+                            ],
+                            explanation: "Presne tak! Slnko navyše vyžaruje o niečo menej fialového svetla a naše čapíky v oku kombinujú rozptýlené svetlo do jasnej nebeskej modrej."
+                        }
+                    }
+                ]
+            },
+            {
+                id: "post-zeigarnikova",
+                category: "Psychológia",
+                readTime: "55 sek.",
+                author: "@produktivny_mozog",
+                title: "Efekt Zeigarnikovej: Prečo myslíš na nedokončené úlohy?",
+                accentEmoji: "🧠",
+                likes: 612,
+                pages: [
+                    {
+                        heading: "Pozorovanie v berlínskej kaviarni",
+                        body: "Psychologička Bluma Zeigarniková si v 20. rokoch všimla zvláštnu vec: čašníci si dokonale pamätali zložité objednávky stolov, ktoré ešte nezaplatili. Len čo hostia zaplatili, čašníci všetko zabudli.",
+                        quote: "Nedokončená úloha vytvára v mozgu napätie, ktoré ju drží v popredí pamäte."
+                    },
+                    {
+                        heading: "Ako to využiť proti prokrastinácii?",
+                        body: "Rovnaký princíp využívajú seriály na Netflixe (cliffhangery). Dobrá správa je, že tento efekt vieš obrátiť vo svoj prospech pri učení alebo práci.",
+                        interactive: {
+                            type: "quiz",
+                            question: "Ako najlepšie poraziť prokrastináciu pomocou tohto efektu?",
+                            options: [
+                                { text: "Začať úlohu aspoň na 2 minúty — mozog ju potom bude chcieť dokončiť", correct: true },
+                                { text: "Odložiť úlohu na zajtra, kým nebudem mať motiváciu", correct: false }
+                            ],
+                            explanation: "Výborne! Akonáhle otvoríš úlohu a napíšeš prvú vetu, mozog ju označí ako 'rozpracovanú' a sám ťa bude jemne tlačiť k jej dokončeniu."
+                        }
+                    }
+                ]
+            },
+            {
+                id: "post-venusa-den",
+                category: "Vesmír",
+                readTime: "45 sek.",
+                author: "@kozmos_denne",
+                title: "Venuša má deň dlhší ako rok",
+                accentEmoji: "🪐",
+                likes: 495,
+                pages: [
+                    {
+                        heading: "Najpomalšia rotácia v sústave",
+                        body: "Zem sa otočí okolo svojej osi za 24 hodín. Venuša je však extrémne lenivá — navyše sa otáča opačným smerom (retrográdne), takže Slnko tam vychádza na západe.",
+                        quote: "Jeden rok na Venuši trvá 225 pozemských dní, ale jedno otočenie okolo osi až 243 dní."
+                    },
+                    {
+                        heading: "Porovnaj si čas na Venuši",
+                        body: "Posuň posuvník a pozri sa, koľko pozemských dní ubehne, kým sa Venuša otočí okolo vlastnej osi.",
+                        interactive: {
+                            type: "slider",
+                            min: 1,
+                            max: 243,
+                            defaultVal: 120,
+                            unit: "pozemských dní"
+                        }
+                    }
+                ]
+            }
+        ];
+
+        const CATEGORIES = ["Všetko", "Veda", "Psychológia", "História", "Vesmír", "Technológie"];
+
+        // =========================================================
+        // 2. APPLICATION STATE & FIREBASE SETUP
+        // =========================================================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'smartok-app';
+        let db = null;
+        let auth = null;
+        let firebaseReady = false;
+
+        const state = {
+            user: null, // Firebase user object or null
+            isGuest: true,
+            activeTab: 'feed',
+            activeCategory: 'Všetko',
+            librarySubtab: 'saved',
+            theme: 'dark',
+            posts: [...DEFAULT_POSTS],
+            pageIndexMap: {}, // { postId: 0 }
+            userData: {
+                saved: [],
+                likes: [],
+                notes: {},      // { postId: "text" }
+                highlights: [], // [{ postId, title, text }]
+                readIds: [],
+                xp: 0,
+                streak: 1
+            },
+            inboxMessages: [],
+            activeModalPostId: null,
+            authMode: 'login'
+        };
+
+        // Initialize Firebase safely
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    db = getFirestore(app);
+                    auth = getAuth(app);
+                    firebaseReady = true;
+
+                    // Rule 3: Authenticate FIRST before any Firestore queries
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    onAuthStateChanged(auth, (user) => {
+                        state.user = user;
+                        state.isGuest = !user || user.isAnonymous;
+                        updateUserUI();
+                        if (user) {
+                            subscribeToFirestore(user.uid);
+                        }
+                    });
+                } else {
+                    // Graceful local preview fallback
+                    updateUserUI();
+                }
+            } catch (err) {
+                console.error("Firebase init error:", err);
+                updateUserUI();
+            }
+        }
+
+        // Subscribe to public posts, private user data, and inbox messages
+        let unsubPosts = null, unsubUser = null, unsubInbox = null;
+        function subscribeToFirestore(uid) {
+            if (!db || !uid) return;
+
+            // 1. Public Zaujímavosti
+            if (unsubPosts) unsubPosts();
+            const postsRef = collection(db, 'artifacts', appId, 'public', 'data', 'zaujimavosti');
+            unsubPosts = onSnapshot(postsRef, (snap) => {
+                const cloudPosts = [];
+                snap.forEach(d => cloudPosts.push({ id: d.id, ...d.data() }));
+                // Sort newest first in JS memory (Rule 2)
+                cloudPosts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                state.posts = [...cloudPosts, ...DEFAULT_POSTS];
+                renderFeed();
+                if (state.activeTab === 'library') renderLibrary();
+            }, (err) => console.error("Posts snapshot error:", err));
+
+            // 2. Private User Data (saved, likes, notes, highlights, stats)
+            if (unsubUser) unsubUser();
+            const userDocRef = doc(db, 'artifacts', appId, 'users', uid, 'profile', 'data');
+            unsubUser = onSnapshot(userDocRef, (snap) => {
+                if (snap.exists()) {
+                    const data = snap.data();
+                    state.userData = {
+                        saved: data.saved || [],
+                        likes: data.likes || [],
+                        notes: data.notes || {},
+                        highlights: data.highlights || [],
+                        readIds: data.readIds || [],
+                        xp: data.xp || 0,
+                        streak: data.streak || 1
+                    };
+                    updateUserUI();
+                    renderFeed();
+                    if (state.activeTab === 'library') renderLibrary();
+                }
+            }, (err) => console.error("User snapshot error:", err));
+
+            // 3. Public Messages (Inbox — filter in JS memory for current user)
+            if (unsubInbox) unsubInbox();
+            const msgRef = collection(db, 'artifacts', appId, 'public', 'data', 'messages');
+            unsubInbox = onSnapshot(msgRef, (snap) => {
+                const allMsgs = [];
+                snap.forEach(d => allMsgs.push({ id: d.id, ...d.data() }));
+                const myEmail = (state.user?.email || '').toLowerCase();
+                const myName = (state.user?.displayName || '').toLowerCase();
+                const myUid = uid;
+
+                state.inboxMessages = allMsgs
+                    .filter(m =>
+                        m.senderUid === myUid ||
+                        (myEmail && (m.recipient || '').toLowerCase() === myEmail) ||
+                        (myName && (m.recipient || '').toLowerCase().replace('@', '') === myName) ||
+                        m.recipient === myUid
+                    )
+                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+                updateInboxBadge();
+                if (state.activeTab === 'inbox') renderInbox();
+            }, (err) => console.error("Inbox snapshot error:", err));
+        }
+
+        async function persistUserData() {
+            if (!db || !state.user) return;
+            try {
+                const userDocRef = doc(db, 'artifacts', appId, 'users', state.user.uid, 'profile', 'data');
+                await setDoc(userDocRef, state.userData, { merge: true });
+            } catch (err) {
+                console.error("Save user data error:", err);
+            }
+        }
+
+        // =========================================================
+        // 3. UI HELPERS: TOASTS, THEMES, NAVIGATION
+        // =========================================================
+        function showToast(message, icon = "sparkles") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = "toast-anim flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-xl text-sm font-medium pointer-events-auto";
+            toast.style.backgroundColor = "var(--bg-elevated)";
+            toast.style.borderColor = "var(--border-strong)";
+            toast.style.color = "var(--text-primary)";
+            toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 2800);
+        }
+
+        window.setTheme = function(themeName) {
+            state.theme = themeName;
+            document.documentElement.setAttribute('data-theme', themeName);
+            document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+                const isActive = btn.getAttribute('data-theme-btn') === themeName;
+                btn.style.backgroundColor = isActive ? 'var(--accent)' : 'transparent';
+                btn.style.color = isActive ? (themeName === 'pixel' ? '#0d0e11' : '#ffffff') : 'var(--text-secondary)';
+                btn.style.borderColor = isActive ? 'var(--accent)' : 'var(--border-color)';
+            });
+            const labels = { dark: "Tmavý (Figma Dark)", paper: "E-Kniha (Teplý papier)", pixel: "Pixel (Retro akcent)" };
+            showToast(`Štýl: ${labels[themeName]}`, "palette");
+        };
+
+        window.cycleTheme = function() {
+            const order = ['dark', 'paper', 'pixel'];
+            const next = order[(order.indexOf(state.theme) + 1) % order.length];
+            window.setTheme(next);
+        };
+
+        window.switchTab = function(tab) {
+            state.activeTab = tab;
+            ['feed', 'library', 'inbox', 'profile'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+            });
+            // Show floating category header only on feed
+            document.getElementById('feed-header').classList.toggle('hidden', tab !== 'feed');
+
+            // Update active nav styles
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.getAttribute('data-tab') === tab;
+                btn.style.backgroundColor = active ? 'var(--accent-soft)' : 'transparent';
+                btn.style.color = active ? 'var(--accent)' : 'var(--text-secondary)';
+            });
+
+            if (tab === 'library') renderLibrary();
+            if (tab === 'inbox') renderInbox();
+            if (tab === 'profile') updateUserUI();
+        };
+
+        function updateUserUI() {
+            const user = state.user;
+            const isGuest = !user || user.isAnonymous;
+            const displayName = isGuest ? "Hosť" : (user.displayName || user.email?.split('@')[0] || "Čitateľ");
+            const initial = displayName.charAt(0).toUpperCase();
+
+            document.getElementById('sidebar-avatar').textContent = initial;
+            document.getElementById('sidebar-username').textContent = displayName;
+            document.getElementById('sidebar-xp').textContent = `${state.userData.xp} XP • 🔥 ${state.userData.streak} deň`;
+
+            document.getElementById('profile-avatar').textContent = initial;
+            document.getElementById('profile-name').textContent = displayName;
+            document.getElementById('profile-email').textContent = isGuest ? "Neprihlásený účet (ukladanie len v tejto relácii)" : (user.email || "Prihlásený používateľ");
+            document.getElementById('profile-uid').textContent = user ? `ID: ${user.uid}` : "";
+
+            document.getElementById('stat-read').textContent = state.userData.readIds.length;
+            document.getElementById('stat-streak').textContent = `${state.userData.streak} 🔥`;
+            document.getElementById('stat-xp').textContent = `${state.userData.xp} XP`;
+
+            document.getElementById('nav-saved-count').textContent = state.userData.saved.length;
+
+            const headerAuthBtn = document.getElementById('header-auth-btn');
+            const profileAuthBtn = document.getElementById('profile-auth-btn');
+            const profileLogoutBtn = document.getElementById('profile-logout-btn');
+
+            if (isGuest) {
+                headerAuthBtn.textContent = "Prihlásiť sa";
+                headerAuthBtn.onclick = () => window.openAuthModal();
+                profileAuthBtn.classList.remove('hidden');
+                profileLogoutBtn.classList.add('hidden');
+            } else {
+                headerAuthBtn.textContent = displayName;
+                headerAuthBtn.onclick = () => window.switchTab('profile');
+                profileAuthBtn.classList.add('hidden');
+                profileLogoutBtn.classList.remove('hidden');
+            }
+        }
+
+        function updateInboxBadge() {
+            const badge = document.getElementById('nav-inbox-count');
+            if (state.inboxMessages.length > 0) {
+                badge.textContent = state.inboxMessages.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // =========================================================
+        // 4. CATEGORY FILTER & FEED RENDERING
+        // =========================================================
+        function renderCategories() {
+            const bar = document.getElementById('category-bar');
+            bar.innerHTML = CATEGORIES.map(cat => {
+                const active = state.activeCategory === cat;
+                return `
+                    <button onclick="selectCategory('${cat}')"
+                            class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border"
+                            style="background-color: ${active ? 'var(--accent)' : 'var(--bg-card)'};
+                                   color: ${active ? (state.theme === 'pixel' ? '#0d0e11' : '#ffffff') : 'var(--text-secondary)'};
+                                   border-color: ${active ? 'var(--accent)' : 'var(--border-color)'};">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.selectCategory = function(cat) {
+            state.activeCategory = cat;
+            renderCategories();
+            renderFeed();
+        };
+
+        function renderFeed() {
+            const feed = document.getElementById('view-feed');
+            const filtered = state.activeCategory === 'Všetko'
+                ? state.posts
+                : state.posts.filter(p => p.category === state.activeCategory);
+
+            if (filtered.length === 0) {
+                feed.innerHTML = `
+                    <div class="snap-item">
+                        <div class="ebook-card p-8 text-center max-w-md">
+                            <div class="text-4xl mb-3">📚</div>
+                            <h3 class="text-lg font-bold mb-1">Zatiaľ žiadne zaujímavosti</h3>
+                            <p class="text-sm mb-4" style="color: var(--text-secondary);">V kategórii ${state.activeCategory} ešte nič nie je. Buď prvý a pridaj novú!</p>
+                            <button onclick="openCreateModal()" class="px-5 py-2.5 rounded-xl text-sm font-bold text-white accent-btn" style="background-color: var(--accent);">+ Pridať zaujímavosť</button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            feed.innerHTML = filtered.map(post => renderPostCard(post)).join('');
+            lucide.createIcons();
+        }
+
+        function renderPostCard(post) {
+            const pageIdx = state.pageIndexMap[post.id] || 0;
+            const totalPages = post.pages.length;
+            const page = post.pages[pageIdx] || post.pages[0];
+
+            const isLiked = state.userData.likes.includes(post.id);
+            const isSaved = state.userData.saved.includes(post.id);
+            const hasNote = Boolean(state.userData.notes[post.id]);
+            const displayLikes = (post.likes || 0) + (isLiked ? 1 : 0);
+
+            return `
+                <article class="snap-item" id="card-wrap-${post.id}">
+                    <div class="w-full max-w-[540px] h-full max-h-[680px] flex items-center gap-3 sm:gap-4">
+                        
+                        <!-- E-BOOK CARD -->
+                        <div class="ebook-card flex-1 h-full flex flex-col justify-between p-5 sm:p-7 overflow-hidden relative">
+                            
+                            <!-- Top Meta Header -->
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-3">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-xs font-bold px-2.5 py-1 rounded-lg" style="background-color: var(--accent-soft); color: var(--accent);">
+                                            ${post.accentEmoji || '📖'} ${post.category}
+                                        </span>
+                                        <span class="text-xs flex items-center gap-1" style="color: var(--text-muted);">
+                                            <i data-lucide="clock" class="w-3.5 h-3.5"></i> ${post.readTime || '45 sek.'}
+                                        </span>
+                                    </div>
+                                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full" style="background-color: var(--bg-pill); color: var(--text-secondary);">
+                                        Strana ${pageIdx + 1} / ${totalPages}
+                                    </span>
+                                </div>
+
+                                <h2 class="text-xl sm:text-2xl font-extrabold leading-tight mb-1 pixel-heading">${post.title}</h2>
+                                <div class="text-xs mb-4" style="color: var(--text-muted);">Autor: <span style="color: var(--text-secondary);">${post.author || '@smartok'}</span></div>
+                            </div>
+
+                            <!-- E-Book Page Content (Scrollable inside if needed on tiny screens) -->
+                            <div class="flex-1 overflow-y-auto no-scrollbar py-1 space-y-4">
+                                <div class="text-xs uppercase tracking-wider font-bold" style="color: var(--accent);">${page.heading}</div>
+                                <p class="reading-font text-base sm:text-[17px] leading-relaxed" style="color: var(--text-primary);">
+                                    ${page.body}
+                                </p>
+
+                                ${page.quote ? `
+                                    <blockquote class="p-4 rounded-2xl border-l-4 reading-font italic text-sm sm:text-base"
+                                                style="background-color: var(--bg-elevated); border-color: var(--accent); color: var(--text-primary);">
+                                        „${page.quote}“
+                                    </blockquote>
+                                ` : ''}
+
+                                ${page.interactive ? renderInteractiveWidget(post.id, page.interactive) : ''}
+                            </div>
+
+                            <!-- Bottom Page Flipper Controls -->
+                            <div class="pt-4 mt-2 border-t flex items-center justify-between" style="border-color: var(--border-color);">
+                                <button onclick="changePage('${post.id}', -1)" ${pageIdx === 0 ? 'disabled' : ''}
+                                        class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all disabled:opacity-30"
+                                        style="background-color: var(--bg-pill); color: var(--text-primary);">
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i> Predošlá
+                                </button>
+
+                                <!-- Page Dots -->
+                                <div class="flex items-center gap-1.5">
+                                    ${post.pages.map((_, i) => `
+                                        <button onclick="setPage('${post.id}', ${i})"
+                                                class="h-2 rounded-full transition-all ${i === pageIdx ? 'w-6' : 'w-2 opacity-40'}"
+                                                style="background-color: var(--accent);"></button>
+                                    `).join('')}
+                                </div>
+
+                                <button onclick="changePage('${post.id}', 1)" ${pageIdx === totalPages - 1 ? 'disabled' : ''}
+                                        class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all disabled:opacity-30"
+                                        style="background-color: ${pageIdx < totalPages - 1 ? 'var(--accent)' : 'var(--bg-pill)'};
+                                               color: ${pageIdx < totalPages - 1 ? (state.theme === 'pixel' ? '#0d0e11' : '#ffffff') : 'var(--text-primary)'};">
+                                    Ďalšia <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- RIGHT-SIDE TIKTOK-STYLE ACTION BAR -->
+                        <div class="flex flex-col items-center gap-4 shrink-0">
+                            <!-- Múdre (Like) -->
+                            <button onclick="toggleLike('${post.id}')" class="flex flex-col items-center gap-1 group">
+                                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl border flex items-center justify-center transition-all group-hover:scale-105"
+                                     style="background-color: ${isLiked ? 'var(--accent-soft)' : 'var(--bg-card)'};
+                                            border-color: ${isLiked ? 'var(--accent)' : 'var(--border-color)'};
+                                            color: ${isLiked ? 'var(--accent)' : 'var(--text-primary)'};">
+                                    <i data-lucide="lightbulb" class="w-5 h-5 ${isLiked ? 'fill-current' : ''}"></i>
+                                </div>
+                                <span class="text-[11px] font-semibold" style="color: var(--text-secondary);">${displayLikes}</span>
+                            </button>
+
+                            <!-- Uložiť (Bookmark) -->
+                            <button onclick="toggleSave('${post.id}')" class="flex flex-col items-center gap-1 group">
+                                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl border flex items-center justify-center transition-all group-hover:scale-105"
+                                     style="background-color: ${isSaved ? 'var(--accent-soft)' : 'var(--bg-card)'};
+                                            border-color: ${isSaved ? 'var(--accent)' : 'var(--border-color)'};
+                                            color: ${isSaved ? 'var(--accent)' : 'var(--text-primary)'};">
+                                    <i data-lucide="bookmark" class="w-5 h-5 ${isSaved ? 'fill-current' : ''}"></i>
+                                </div>
+                                <span class="text-[11px] font-semibold" style="color: var(--text-secondary);">Uložiť</span>
+                            </button>
+
+                            <!-- Poslať (Send) -->
+                            <button onclick="openSendModal('${post.id}')" class="flex flex-col items-center gap-1 group">
+                                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl border flex items-center justify-center transition-all group-hover:scale-105"
+                                     style="background-color: var(--bg-card); border-color: var(--border-color); color: var(--text-primary);">
+                                    <i data-lucide="send" class="w-5 h-5"></i>
+                                </div>
+                                <span class="text-[11px] font-semibold" style="color: var(--text-secondary);">Poslať</span>
+                            </button>
+
+                            <!-- Poznámka (Note) -->
+                            <button onclick="openNoteModal('${post.id}')" class="flex flex-col items-center gap-1 group">
+                                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl border flex items-center justify-center transition-all group-hover:scale-105"
+                                     style="background-color: ${hasNote ? 'var(--accent-soft)' : 'var(--bg-card)'};
+                                            border-color: ${hasNote ? 'var(--accent)' : 'var(--border-color)'};
+                                            color: ${hasNote ? 'var(--accent)' : 'var(--text-primary)'};">
+                                    <i data-lucide="sticky-note" class="w-5 h-5"></i>
+                                </div>
+                                <span class="text-[11px] font-semibold" style="color: var(--text-secondary);">Poznámka</span>
+                            </button>
+                        </div>
+
+                    </div>
+                </article>
+            `;
+        }
+
+        // =========================================================
+        // 5. INTERACTIVE LEARNING WIDGETS
+        // =========================================================
+        function renderInteractiveWidget(postId, widget) {
+            if (widget.type === 'quiz') {
+                return `
+                    <div class="p-4 rounded-2xl border space-y-2.5" style="background-color: var(--bg-elevated); border-color: var(--border-color);">
+                        <div class="text-xs font-bold flex items-center gap-1.5" style="color: var(--accent);">
+                            <i data-lucide="help-circle" class="w-4 h-4"></i> Otestuj sa
+                        </div>
+                        <div class="text-sm font-semibold">${widget.question}</div>
+                        <div class="space-y-2" id="quiz-opts-${postId}">
+                            ${widget.options.map((opt, idx) => `
+                                <button onclick="answerQuiz('${postId}', ${idx}, ${opt.correct})"
+                                        class="w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition-all hover:opacity-90"
+                                        style="background-color: var(--bg-card); border-color: var(--border-color); color: var(--text-primary);">
+                                    ${opt.text}
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div id="quiz-feedback-${postId}" class="hidden text-xs p-3 rounded-xl mt-2"></div>
+                    </div>
+                `;
+            }
+
+            if (widget.type === 'flip') {
+                return `
+                    <div class="flip-container" onclick="this.classList.toggle('flipped'); awardXP(5, 'Otočená karta!');">
+                        <div class="flip-inner min-h-[140px]">
+                            <div class="flip-front p-4 border flex flex-col justify-between min-h-[140px]"
+                                 style="background-color: var(--bg-elevated); border-color: var(--border-strong);">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-400">${widget.frontTitle}</span>
+                                    <span class="text-[11px] flex items-center gap-1" style="color: var(--text-muted);"><i data-lucide="rotate-cw" class="w-3 h-3"></i> Klikni a otoč</span>
+                                </div>
+                                <p class="text-sm font-medium my-2">${widget.frontText}</p>
+                            </div>
+                            <div class="flip-back p-4 border flex flex-col justify-between"
+                                 style="background-color: var(--accent-soft); border-color: var(--accent);">
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider" style="color: var(--accent);">${widget.backTitle}</span>
+                                <p class="text-sm font-medium my-2">${widget.backText}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (widget.type === 'reveal') {
+                return `
+                    <div class="p-4 rounded-2xl border space-y-2.5" style="background-color: var(--bg-elevated); border-color: var(--border-color);">
+                        <div class="text-sm font-semibold">${widget.prompt}</div>
+                        <button id="reveal-btn-${postId}" onclick="revealInsight('${postId}')"
+                                class="w-full py-2.5 rounded-xl text-xs font-bold text-white accent-btn flex items-center justify-center gap-2"
+                                style="background-color: var(--accent);">
+                            <i data-lucide="eye" class="w-4 h-4"></i> ${widget.label}
+                        </button>
+                        <div id="reveal-box-${postId}" class="hidden text-sm leading-relaxed p-3 rounded-xl border"
+                             style="background-color: var(--bg-card); border-color: var(--accent);">
+                            ${widget.answer}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (widget.type === 'highlight') {
+                const alreadyHighlighted = state.userData.highlights.some(h => h.postId === postId);
+                return `
+                    <div class="p-4 rounded-2xl border space-y-2" style="background-color: var(--bg-elevated); border-color: var(--border-color);">
+                        <div class="text-xs font-semibold flex items-center gap-1.5" style="color: var(--text-secondary);">
+                            <i data-lucide="highlighter" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+                            ${widget.instruction}
+                        </div>
+                        <p class="reading-font text-sm sm:text-base leading-relaxed">
+                            <span onclick="toggleHighlight('${postId}', this)"
+                                  class="highlight-sentence ${alreadyHighlighted ? 'highlighted' : ''}">${widget.sentence}</span>
+                        </p>
+                    </div>
+                `;
+            }
+
+            if (widget.type === 'slider') {
+                return `
+                    <div class="p-4 rounded-2xl border space-y-3" style="background-color: var(--bg-elevated); border-color: var(--border-color);">
+                        <div class="flex items-center justify-between text-xs font-bold">
+                            <span style="color: var(--accent);">Interaktívna mierka</span>
+                            <span id="slider-val-${postId}">${widget.defaultVal} ${widget.unit}</span>
+                        </div>
+                        <input type="range" min="${widget.min}" max="${widget.max}" value="${widget.defaultVal}"
+                               oninput="updateSlider('${postId}', this.value)"
+                               class="smart-slider">
+                        <div id="slider-desc-${postId}" class="text-xs" style="color: var(--text-secondary);">
+                            Pri 120 dňoch je Venuša len v polovici svojho jedného dňa, no už prešla viac ako polovicu obehu okolo Slnka!
+                        </div>
+                    </div>
+                `;
+            }
+            return '';
+        }
+
+        // Widget Handlers
+        window.answerQuiz = function(postId, idx, isCorrect) {
+            const post = state.posts.find(p => p.id === postId);
+            const widget = post?.pages.find(pg => pg.interactive?.type === 'quiz')?.interactive;
+            const feedback = document.getElementById(`quiz-feedback-${postId}`);
+            const opts = document.getElementById(`quiz-opts-${postId}`).querySelectorAll('button');
+
+            opts.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === idx) {
+                    btn.style.borderColor = isCorrect ? '#10b981' : '#f43f5e';
+                    btn.style.backgroundColor = isCorrect ? 'rgba(16,185,129,0.15)' : 'rgba(244,63,94,0.15)';
+                }
+            });
+
+            feedback.classList.remove('hidden');
+            feedback.style.backgroundColor = isCorrect ? 'rgba(16,185,129,0.12)' : 'rgba(244,63,94,0.12)';
+            feedback.style.color = isCorrect ? '#34d399' : '#fb7185';
+            feedback.innerHTML = isCorrect
+                ? `<strong>Správne! (+15 XP)</strong> ${widget?.explanation || ''}`
+                : `<strong>Skús nabudúce!</strong> ${widget?.explanation || ''}`;
+
+            if (isCorrect) awardXP(15);
+        };
+
+        window.revealInsight = function(postId) {
+            document.getElementById(`reveal-btn-${postId}`).classList.add('hidden');
+            document.getElementById(`reveal-box-${postId}`).classList.remove('hidden');
+            awardXP(10, "Pointa odhalená! +10 XP");
+        };
+
+        window.toggleHighlight = function(postId, el) {
+            const post = state.posts.find(p => p.id === postId);
+            const text = el.textContent.trim();
+            const existsIdx = state.userData.highlights.findIndex(h => h.postId === postId);
+
+            if (existsIdx >= 0) {
+                state.userData.highlights.splice(existsIdx, 1);
+                el.classList.remove('highlighted');
+                showToast("Citát odstránený z Knižnice", "highlighter");
+            } else {
+                state.userData.highlights.push({ postId, title: post.title, text });
+                el.classList.add('highlighted');
+                awardXP(10, "Citát podčiarknutý a uložený! +10 XP");
+            }
+            persistUserData();
+        };
+
+        window.updateSlider = function(postId, val) {
+            const num = parseInt(val, 10);
+            document.getElementById(`slider-val-${postId}`).textContent = `${num} pozemských dní`;
+            const desc = document.getElementById(`slider-desc-${postId}`);
+            if (num < 100) {
+                desc.textContent = `Na Zemi už prešli ${Math.round(num/30)} mesiace, ale na Venuši je stále to isté poludnie.`;
+            } else if (num < 225) {
+                desc.textContent = `Venuša sa blíži k dokončeniu celého roka (225 dní), no stále sa neotočila ani raz okolo svojej osi!`;
+            } else if (num === 225) {
+                desc.textContent = `🎉 Šťastný Nový rok na Venuši! (225 dní) — a jej jeden deň stále neskončil.`;
+            } else {
+                desc.textContent = `Až po 243 pozemských dňoch konečne dokončí jedno otočenie okolo osi. Deň bol dlhší než rok!`;
+            }
+        };
+
+        // =========================================================
+        // 6. PAGE NAVIGATION & ACTIONS (LIKE, SAVE, NOTE, SEND)
+        // =========================================================
+        window.changePage = function(postId, delta) {
+            const post = state.posts.find(p => p.id === postId);
+            if (!post) return;
+            const current = state.pageIndexMap[postId] || 0;
+            const next = Math.max(0, Math.min(post.pages.length - 1, current + delta));
+            window.setPage(postId, next);
+        };
+
+        window.setPage = function(postId, idx) {
+            const post = state.posts.find(p => p.id === postId);
+            if (!post) return;
+            state.pageIndexMap[postId] = idx;
+
+            // Mark as read when reaching the last page
+            if (idx === post.pages.length - 1 && !state.userData.readIds.includes(postId)) {
+                state.userData.readIds.push(postId);
+                awardXP(20, "Zaujímavosť dočítaná! +20 XP");
+            }
+
+            // Re-render only this card smoothly
+            const wrap = document.getElementById(`card-wrap-${postId}`);
+            if (wrap) {
+                const temp = document.createElement('div');
+                temp.innerHTML = renderPostCard(post);
+                wrap.replaceWith(temp.firstElementChild);
+                lucide.createIcons();
+            }
+        };
+
+        function awardXP(amount, toastMsg = null) {
+            state.userData.xp += amount;
+            updateUserUI();
+            persistUserData();
+            if (toastMsg) showToast(toastMsg, "sparkles");
+        }
+
+        window.toggleLike = function(postId) {
+            const idx = state.userData.likes.indexOf(postId);
+            if (idx >= 0) {
+                state.userData.likes.splice(idx, 1);
+            } else {
+                state.userData.likes.push(postId);
+                showToast("Označené ako Múdre 💡", "lightbulb");
+            }
+            persistUserData();
+            const post = state.posts.find(p => p.id === postId);
+            const wrap = document.getElementById(`card-wrap-${postId}`);
+            if (wrap && post) {
+                const temp = document.createElement('div');
+                temp.innerHTML = renderPostCard(post);
+                wrap.replaceWith(temp.firstElementChild);
+                lucide.createIcons();
+            }
+        };
+
+        window.toggleSave = function(postId) {
+            const idx = state.userData.saved.indexOf(postId);
+            if (idx >= 0) {
+                state.userData.saved.splice(idx, 1);
+                showToast("Odstránené z Knižnice", "bookmark");
+            } else {
+                state.userData.saved.push(postId);
+                showToast("Uložené do Knižnice 📚", "bookmark");
+            }
+            updateUserUI();
+            persistUserData();
+            const post = state.posts.find(p => p.id === postId);
+            const wrap = document.getElementById(`card-wrap-${postId}`);
+            if (wrap && post) {
+                const temp = document.createElement('div');
+                temp.innerHTML = renderPostCard(post);
+                wrap.replaceWith(temp.firstElementChild);
+                lucide.createIcons();
+            }
+        };
+
+        // Notes Drawer
+        window.openNoteModal = function(postId) {
+            state.activeModalPostId = postId;
+            const post = state.posts.find(p => p.id === postId);
+            document.getElementById('note-post-title').textContent = post?.title || '';
+            document.getElementById('note-textarea').value = state.userData.notes[postId] || '';
+            document.getElementById('modal-note').classList.remove('hidden');
+        };
+
+        window.saveNote = function() {
+            const postId = state.activeModalPostId;
+            const text = document.getElementById('note-textarea').value.trim();
+            if (text) {
+                state.userData.notes[postId] = text;
+                showToast("Poznámka uložená", "sticky-note");
+            } else {
+                delete state.userData.notes[postId];
+                showToast("Poznámka vymazaná", "trash-2");
+            }
+            persistUserData();
+            closeModal('modal-note');
+            renderFeed();
+            if (state.activeTab === 'library') renderLibrary();
+        };
+
+        // Send Post Modal
+        window.openSendModal = function(postId) {
+            state.activeModalPostId = postId;
+            const post = state.posts.find(p => p.id === postId);
+            document.getElementById('send-post-title').textContent = post?.title || '';
+            document.getElementById('send-recipient').value = '';
+            document.getElementById('send-message').value = '';
+            document.getElementById('modal-send').classList.remove('hidden');
+        };
+
+        window.handleSendPost = async function(e) {
+            e.preventDefault();
+            const recipient = document.getElementById('send-recipient').value.trim();
+            const message = document.getElementById('send-message').value.trim();
+            const post = state.posts.find(p => p.id === state.activeModalPostId);
+            if (!post) return;
+
+            const payload = {
+                postId: post.id,
+                postTitle: post.title,
+                postCategory: post.category,
+                senderUid: state.user?.uid || 'guest',
+                senderName: state.user?.displayName || state.user?.email || 'Hosť',
+                recipient,
+                message: message || 'Pozri si túto zaujímavosť na SmarToku!',
+                createdAt: Date.now()
+            };
+
+            if (db && state.user) {
+                try {
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'messages'), payload);
+                } catch (err) {
+                    console.error("Send error:", err);
+                }
+            } else {
+                state.inboxMessages.unshift({ id: 'local-' + Date.now(), ...payload });
+                updateInboxBadge();
+            }
+
+            closeModal('modal-send');
+            showToast(`Zaujímavosť odoslaná pre ${recipient}`, "send");
+        };
+
+        window.copyShareLink = function() {
+            const url = `${window.location.origin}${window.location.pathname}#${state.activeModalPostId}`;
+            const tempInput = document.createElement('input');
+            tempInput.value = url;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast("Odkaz skopírovaný do schránky", "link");
+        };
+
+        // =========================================================
+        // 7. CREATE NEW ZAUJÍMAVOSŤ
+        // =========================================================
+        window.openCreateModal = function() {
+            document.getElementById('modal-create').classList.remove('hidden');
+        };
+
+        window.handleCreatePost = async function(e) {
+            e.preventDefault();
+            const title = document.getElementById('create-title').value.trim();
+            const category = document.getElementById('create-category').value;
+            const page1 = document.getElementById('create-page1').value.trim();
+            const page2 = document.getElementById('create-page2').value.trim();
+            const quizQ = document.getElementById('create-quiz-q').value.trim();
+            const quizA1 = document.getElementById('create-quiz-a1').value.trim();
+            const quizA2 = document.getElementById('create-quiz-a2').value.trim();
+
+            const pages = [
+                { heading: "Úvod", body: page1 },
+                {
+                    heading: "Vysvetlenie",
+                    body: page2,
+                    ...(quizQ && quizA1 && quizA2 ? {
+                        interactive: {
+                            type: "quiz",
+                            question: quizQ,
+                            options: [
+                                { text: quizA1, correct: true },
+                                { text: quizA2, correct: false }
+                            ],
+                            explanation: "Skvelá práca! Autor tejto zaujímavosti ti ďakuje za pozornosť."
+                        }
+                    } : {})
+                }
+            ];
+
+            const newPost = {
+                category,
+                readTime: "40 sek.",
+                author: state.user?.displayName ? `@${state.user.displayName.toLowerCase().replace(/\s+/g, '_')}` : "@komunita",
+                title,
+                accentEmoji: "✨",
+                likes: 1,
+                pages,
+                createdAt: Date.now()
+            };
+
+            if (db && state.user) {
+                try {
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'zaujimavosti'), newPost);
+                } catch (err) {
+                    console.error("Create post error:", err);
+                }
+            } else {
+                state.posts.unshift({ id: 'custom-' + Date.now(), ...newPost });
+                renderFeed();
+            }
+
+            e.target.reset();
+            closeModal('modal-create');
+            window.switchTab('feed');
+            awardXP(30, "Nová Zaujímavosť publikovaná! +30 XP");
+        };
+
+        // =========================================================
+        // 8. LIBRARY & INBOX VIEWS
+        // =========================================================
+        window.setLibrarySubtab = function(sub) {
+            state.librarySubtab = sub;
+            ['saved', 'notes', 'highlights'].forEach(t => {
+                const btn = document.getElementById(`lib-tab-${t}`);
+                const active = t === sub;
+                btn.style.backgroundColor = active ? 'var(--accent)' : 'transparent';
+                btn.style.color = active ? (state.theme === 'pixel' ? '#0d0e11' : '#ffffff') : 'var(--text-secondary)';
+            });
+            renderLibrary();
+        };
+
+        function renderLibrary() {
+            const container = document.getElementById('library-content');
+            if (state.librarySubtab === 'saved') {
+                const savedPosts = state.posts.filter(p => state.userData.saved.includes(p.id));
+                if (savedPosts.length === 0) {
+                    container.innerHTML = `<div class="col-span-full ebook-card p-8 text-center text-sm" style="color: var(--text-secondary);">Zatiaľ nemáš žiadne uložené zaujímavosti. Klikni na ikonu záložky vo feede!</div>`;
+                    return;
+                }
+                container.innerHTML = savedPosts.map(p => `
+                    <div class="ebook-card p-5 flex flex-col justify-between gap-3">
+                        <div>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg" style="background-color: var(--accent-soft); color: var(--accent);">${p.accentEmoji || '📖'} ${p.category}</span>
+                            <h3 class="text-lg font-bold mt-2.5">${p.title}</h3>
+                            <p class="text-xs mt-1 line-clamp-2" style="color: var(--text-secondary);">${p.pages[0].body}</p>
+                        </div>
+                        <button onclick="openPostInFeed('${p.id}')" class="self-start text-xs font-bold flex items-center gap-1" style="color: var(--accent);">
+                            Čítať v e-knihe <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `).join('');
+            } else if (state.librarySubtab === 'notes') {
+                const entries = Object.entries(state.userData.notes);
+                if (entries.length === 0) {
+                    container.innerHTML = `<div class="col-span-full ebook-card p-8 text-center text-sm" style="color: var(--text-secondary);">Zatiaľ si si nezapísal žiadne poznámky.</div>`;
+                    return;
+                }
+                container.innerHTML = entries.map(([postId, noteText]) => {
+                    const post = state.posts.find(p => p.id === postId);
+                    return `
+                        <div class="ebook-card p-5 space-y-2">
+                            <div class="text-xs font-bold" style="color: var(--accent);">${post?.title || 'Zaujímavosť'}</div>
+                            <p class="text-sm whitespace-pre-wrap">${noteText}</p>
+                            <button onclick="openNoteModal('${postId}')" class="text-xs font-semibold underline" style="color: var(--text-muted);">Upraviť poznámku</button>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                if (state.userData.highlights.length === 0) {
+                    container.innerHTML = `<div class="col-span-full ebook-card p-8 text-center text-sm" style="color: var(--text-secondary);">Zatiaľ nemáš žiadne podčiarknuté citáty.</div>`;
+                    return;
+                }
+                container.innerHTML = state.userData.highlights.map(h => `
+                    <div class="ebook-card p-5 border-l-4" style="border-left-color: var(--accent);">
+                        <p class="reading-font italic text-sm mb-2">„${h.text}“</p>
+                        <div class="text-xs font-semibold" style="color: var(--text-muted);">— ${h.title}</div>
+                    </div>
+                `).join('');
+            }
+            lucide.createIcons();
+        }
+
+        function renderInbox() {
+            const container = document.getElementById('inbox-content');
+            if (state.inboxMessages.length === 0) {
+                container.innerHTML = `
+                    <div class="ebook-card p-8 text-center">
+                        <div class="text-3xl mb-2">📬</div>
+                        <h3 class="font-bold mb-1">Schránka je prázdna</h3>
+                        <p class="text-sm" style="color: var(--text-secondary);">Keď niekomu pošleš zaujímavosť alebo ju niekto pošle tebe, objaví sa tu.</p>
+                    </div>
+                `;
+                return;
+            }
+            container.innerHTML = state.inboxMessages.map(m => {
+                const isMine = m.senderUid === (state.user?.uid || 'guest');
+                return `
+                    <div class="ebook-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="text-xs font-semibold" style="color: var(--text-muted);">
+                                ${isMine ? `Odoslané pre <strong style="color:var(--text-primary)">${m.recipient}</strong>` : `Od <strong style="color:var(--accent)">${m.senderName}</strong>`}
+                            </div>
+                            <h4 class="font-bold text-base">${m.postTitle}</h4>
+                            <p class="text-sm italic" style="color: var(--text-secondary);">„${m.message}“</p>
+                        </div>
+                        <button onclick="openPostInFeed('${m.postId}')" class="px-4 py-2 rounded-xl text-xs font-bold text-white accent-btn shrink-0" style="background-color: var(--accent);">
+                            Otvoriť
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.openPostInFeed = function(postId) {
+            state.activeCategory = 'Všetko';
+            renderCategories();
+            renderFeed();
+            window.switchTab('feed');
+            setTimeout(() => {
+                const el = document.getElementById(`card-wrap-${postId}`);
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }, 80);
+        };
+
+        // =========================================================
+        // 9. AUTHENTICATION MODAL & HANDLERS
+        // =========================================================
+        window.openAuthModal = function() {
+            setAuthMode('login');
+            document.getElementById('modal-auth').classList.remove('hidden');
+        };
+
+        window.setAuthMode = function(mode) {
+            state.authMode = mode;
+            const isReg = mode === 'register';
+            document.getElementById('auth-modal-title').textContent = isReg ? 'Vytvoriť účet na SmarToku' : 'Prihlásenie do SmarToku';
+            document.getElementById('auth-submit-btn').textContent = isReg ? 'Zaregistrovať sa' : 'Prihlásiť sa';
+            document.getElementById('auth-name-field').classList.toggle('hidden', !isReg);
+
+            ['login', 'register'].forEach(t => {
+                const btn = document.getElementById(`auth-tab-${t}`);
+                const active = t === mode;
+                btn.style.backgroundColor = active ? 'var(--accent)' : 'transparent';
+                btn.style.color = active ? (state.theme === 'pixel' ? '#0d0e11' : '#ffffff') : 'var(--text-secondary)';
+            });
+        };
+
+        window.handleAuthSubmit = async function(e) {
+            e.preventDefault();
+            if (!auth) {
+                showToast("Prihlásenie vyžaduje aktívne cloudové pripojenie.", "alert-circle");
+                return;
+            }
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const name = document.getElementById('auth-name').value.trim();
+
+            try {
+                if (state.authMode === 'register') {
+                    const cred = await createUserWithEmailAndPassword(auth, email, password);
+                    if (name) await updateProfile(cred.user, { displayName: name });
+                    showToast("Účet vytvorený! Vitaj na SmarToku 🎉", "user-check");
+                } else {
+                    await signInWithEmailAndPassword(auth, email, password);
+                    showToast("Úspešne prihlásený!", "user-check");
+                }
+                closeModal('modal-auth');
+            } catch (err) {
+                console.error("Auth error:", err);
+                showToast("Chyba prihlásenia: skontroluj e-mail a heslo.", "alert-triangle");
+            }
+        };
+
+        window.handleLogout = async function() {
+            if (!auth) return;
+            try {
+                await signOut(auth);
+                await signInAnonymously(auth);
+                showToast("Odhlásený z účtu", "log-out");
+            } catch (err) {
+                console.error("Logout error:", err);
+            }
+        };
+
+        window.closeModal = function(id) {
+            document.getElementById(id).classList.add('hidden');
+        };
+
+        // =========================================================
+        // 10. INITIALIZATION
+        // =========================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            window.setTheme('dark');
+            renderCategories();
+            renderFeed();
+            window.setLibrarySubtab('saved');
+            window.switchTab('feed');
+            lucide.createIcons();
+            initFirebase();
+        });
+    </script>
+</body>
+</html>
