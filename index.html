@@ -34,7 +34,8 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        body {
+        html, body {
+            height: 100dvh;
             background-color: #0B0D12;
             color: #F8FAFC;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -48,14 +49,14 @@
             font-family: 'JetBrains Mono', monospace;
         }
 
-        /* Vertical Snap Feed */
+        /* Vertical Snap Feed inside flex-1 container */
         .snap-feed {
-            height: 100dvh;
             overflow-y: scroll;
             scroll-snap-type: y mandatory;
             scroll-behavior: smooth;
             scrollbar-width: none;
             -ms-overflow-style: none;
+            -webkit-overflow-scrolling: touch;
         }
         .snap-feed::-webkit-scrollbar {
             display: none;
@@ -98,7 +99,7 @@
         .flip-front, .flip-back {
             backface-visibility: hidden;
             -webkit-backface-visibility: hidden;
-            border-radius: 16px;
+            border-radius: 20px;
         }
         .flip-back {
             position: absolute;
@@ -110,15 +111,15 @@
         input[type="range"].figma-slider {
             -webkit-appearance: none;
             width: 100%;
-            height: 8px;
+            height: 10px;
             border-radius: 999px;
             background: #23293A;
             outline: none;
         }
         input[type="range"].figma-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
-            width: 22px;
-            height: 22px;
+            width: 26px;
+            height: 26px;
             border-radius: 50%;
             background: #22D3EE;
             cursor: pointer;
@@ -135,66 +136,40 @@
         }
     </style>
 </head>
-<body class="bg-[#0B0D12] text-slate-50 select-none">
+<body class="h-[100dvh] flex flex-col overflow-hidden bg-[#0B0D12] text-slate-50 select-none">
 
     <!-- ==================== TOAST NOTIFICATIONS ==================== -->
     <div id="toast-container" class="fixed top-24 left-1/2 -translate-x-1/2 z-[100] pointer-events-none flex flex-col gap-2 w-[92%] max-w-sm"></div>
 
-    <!-- ==================== AI DAILY GENERATION PROGRESS BANNER ==================== -->
-    <div id="ai-progress-banner" class="hidden fixed top-[98px] inset-x-0 z-40 px-3 py-2 bg-[#131620]/95 backdrop-blur-md border-b border-indigo-500/30">
-        <div class="max-w-[460px] mx-auto space-y-1.5">
-            <div class="flex items-center justify-between text-xs">
-                <span class="font-semibold text-indigo-300 flex items-center gap-1.5">
-                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#22D3EE] animate-spin"></i>
-                    <span id="ai-progress-text">Generujem dnešných 20 zaujímavostí...</span>
-                </span>
-                <span id="ai-progress-pct" class="font-mono text-[11px] text-[#22D3EE]">0 / 20</span>
-            </div>
-            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-                <div id="ai-progress-bar" class="h-full bg-gradient-to-r from-[#6366F1] to-[#22D3EE] transition-all duration-300" style="width: 0%"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== 1. FIXED TWO-ROW TOP HEADER (Z-50) ==================== -->
-    <header class="fixed top-0 inset-x-0 z-50 bg-[#0B0D12]/95 backdrop-blur-xl border-b border-white/[0.08] pointer-events-auto">
-        <!-- Row 1: Logo + Daily Edition Badge + "AI Nová várka (20)" + Auth/Profile -->
+    <!-- ==================== 1. CLEAN TWO-ROW TOP HEADER (SHRINK-0) ==================== -->
+    <header class="shrink-0 z-40 bg-[#0B0D12]/95 backdrop-blur-xl border-b border-white/[0.08]">
+        <!-- Row 1: Logo + Progress Indicator (1 / 20) + Auth/Profile -->
         <div class="h-12 max-w-[540px] mx-auto px-3 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
-                <button onclick="switchMainView('feed'); resetFilters();" class="flex items-center gap-1.5 shrink-0">
+                <button onclick="switchMainView('feed'); resetFilters();" class="flex items-center gap-2 shrink-0">
                     <div class="w-7 h-7 rounded-xl bg-gradient-to-br from-[#6366F1] to-[#22D3EE] flex items-center justify-center shadow-md shadow-indigo-500/25">
                         <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
                     </div>
-                    <span class="font-extrabold text-sm sm:text-base tracking-tight text-white">SmarTok</span>
+                    <span class="font-extrabold text-base tracking-tight text-white">SmarTok</span>
                 </button>
 
-                <span id="edition-badge" class="hidden xs:inline-flex sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#181C28] border border-white/[0.08] text-[10px] font-mono text-slate-300 truncate">
-                    Dnes • 20
+                <span id="header-progress-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-[#181C28] border border-white/[0.08] text-xs font-mono font-semibold text-[#22D3EE]">
+                    1 / 20
                 </span>
             </div>
 
-            <div class="flex items-center gap-1.5 shrink-0">
-                <!-- AI New Daily Batch (20) Button -->
-                <button onclick="triggerDailyAIGeneration(true)" id="btn-ai-batch" title="Vygenerovať novú dennú várku 20 zaujímavostí cez Gemini AI"
-                        class="h-8 px-2.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-[11px] font-semibold text-indigo-300 flex items-center gap-1 transition">
-                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-[#22D3EE]"></i>
-                    <span class="hidden sm:inline">AI Nová várka (20)</span>
-                    <span class="sm:hidden">AI 20</span>
-                </button>
-
-                <!-- Auth / Profile Trigger -->
-                <button onclick="openAuthModal()"
-                        class="h-8 px-2.5 rounded-xl bg-[#181C28] hover:bg-[#22283A] border border-white/[0.08] flex items-center gap-1.5 text-xs font-semibold text-slate-200 transition">
-                    <span id="header-avatar" class="w-5 h-5 rounded-full bg-indigo-500/25 text-[#818CF8] flex items-center justify-center text-[11px] font-bold">?</span>
-                    <span id="header-username" class="max-w-[92px] truncate">Prihlásiť sa</span>
-                </button>
-            </div>
+            <!-- Auth / Profile Trigger -->
+            <button onclick="openAuthModal()"
+                    class="h-8 px-3 rounded-xl bg-[#181C28] hover:bg-[#22283A] border border-white/[0.08] flex items-center gap-1.5 text-xs font-semibold text-slate-200 transition shrink-0">
+                <span id="header-avatar" class="w-5 h-5 rounded-full bg-indigo-500/25 text-[#818CF8] flex items-center justify-center text-[11px] font-bold">?</span>
+                <span id="header-username" class="max-w-[115px] truncate">Prihlásiť sa</span>
+            </button>
         </div>
 
         <!-- Row 2: Horizontally Scrollable Topics + "Témy ▾" Right Button -->
-        <div class="h-12 border-t border-white/[0.08] flex items-center">
+        <div class="h-11 border-t border-white/[0.08] flex items-center">
             <div class="max-w-[540px] w-full mx-auto px-3 flex items-center gap-2">
-                <div id="category-strip" class="topic-strip pointer-events-auto flex-1 flex items-center gap-1.5 flex-nowrap py-1">
+                <div id="category-strip" class="topic-strip flex-1 flex items-center gap-1.5 flex-nowrap py-1">
                     <!-- Rendered dynamically -->
                 </div>
 
@@ -207,68 +182,70 @@
         </div>
     </header>
 
-    <!-- ==================== 2. MAIN VIEWS ==================== -->
+    <!-- ==================== 2. MIDDLE FLEX-1 VIEWPORT ==================== -->
+    <div class="flex-1 min-h-0 relative overflow-hidden">
 
-    <!-- VIEW A: VERTICAL SNAP-SCROLL FEED -->
-    <main id="view-feed" class="snap-feed w-full pt-[98px] pb-[66px]">
-        <!-- Populated dynamically with 20 daily 4-page Zaujímavosti + right floating dock -->
-    </main>
+        <!-- VIEW A: VERTICAL SNAP-SCROLL FEED (20 CARDS + 21ST COMPLETION CARD) -->
+        <main id="view-feed" class="snap-feed h-full w-full">
+            <!-- Populated dynamically -->
+        </main>
 
-    <!-- VIEW B: KNIŽNICA (SAVED ZAUJÍMAVOSTI + NOTES & UNDERLINED QUOTES) -->
-    <section id="view-library" class="hidden h-[100dvh] overflow-y-auto pt-[108px] pb-[84px] px-4">
-        <div class="max-w-[460px] mx-auto space-y-4">
-            <div class="flex items-center justify-between gap-2">
-                <div>
-                    <h1 class="text-xl font-extrabold text-white">Knižnica</h1>
-                    <p id="library-subtitle" class="text-xs text-slate-400">Uložené zaujímavosti a tvoje poznámky</p>
-                </div>
-                <div class="flex gap-1 bg-[#131620] p-1 rounded-xl border border-white/[0.08] shrink-0">
-                    <button onclick="setLibrarySubtab('saved')" id="lib-tab-saved" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Uložené</button>
-                    <button onclick="setLibrarySubtab('notes')" id="lib-tab-notes" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Poznámky</button>
-                </div>
-            </div>
-
-            <div id="library-content" class="space-y-3">
-                <!-- Populated dynamically -->
-            </div>
-        </div>
-    </section>
-
-    <!-- VIEW C: DORUČENÉ (INBOX FROM FRIENDS) -->
-    <section id="view-inbox" class="hidden h-[100dvh] overflow-y-auto pt-[108px] pb-[84px] px-4">
-        <div class="max-w-[460px] mx-auto space-y-4">
-            <!-- Account Banner -->
-            <div class="p-4 rounded-3xl bg-[#131620] border border-white/[0.08] flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div id="inbox-avatar" class="w-11 h-11 rounded-2xl bg-indigo-500/20 text-[#818CF8] flex items-center justify-center text-lg font-extrabold shrink-0">?</div>
-                    <div class="min-w-0">
-                        <div id="inbox-name" class="font-bold text-sm text-white truncate">Neprihlásený hosť</div>
-                        <div id="inbox-sub" class="text-xs text-slate-400 truncate">Prihlás sa pre prijímanie správ od priateľov</div>
+        <!-- VIEW B: KNIŽNICA (SAVED ZAUJÍMAVOSTI + NOTES & UNDERLINED QUOTES) -->
+        <section id="view-library" class="hidden h-full overflow-y-auto py-4 px-4">
+            <div class="max-w-[460px] mx-auto space-y-4 pb-6">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h1 class="text-xl font-extrabold text-white">Knižnica</h1>
+                        <p class="text-xs text-slate-400">Uložené zaujímavosti a tvoje poznámky</p>
+                    </div>
+                    <div class="flex gap-1 bg-[#131620] p-1 rounded-xl border border-white/[0.08] shrink-0">
+                        <button onclick="setLibrarySubtab('saved')" id="lib-tab-saved" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Uložené</button>
+                        <button onclick="setLibrarySubtab('notes')" id="lib-tab-notes" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Poznámky</button>
                     </div>
                 </div>
-                <button onclick="openAuthModal()" class="shrink-0 px-3.5 py-2 rounded-xl bg-[#6366F1] hover:bg-[#5558E6] text-xs font-bold text-white transition">
-                    Účet
-                </button>
-            </div>
 
-            <div class="flex items-center justify-between">
-                <div>
-                    <h2 class="text-lg font-extrabold text-white">Doručené</h2>
-                    <p class="text-xs text-slate-400">Zaujímavosti, ktoré ti poslali priatelia</p>
+                <div id="library-content" class="space-y-3">
+                    <!-- Populated dynamically -->
                 </div>
-                <button id="btn-mark-read" onclick="markAllInboxRead()" class="hidden text-xs font-semibold text-[#22D3EE] hover:underline">
-                    Označiť ako prečítané
-                </button>
             </div>
+        </section>
 
-            <div id="inbox-list" class="space-y-3">
-                <!-- Populated dynamically -->
+        <!-- VIEW C: DORUČENÉ (INBOX FROM FRIENDS) -->
+        <section id="view-inbox" class="hidden h-full overflow-y-auto py-4 px-4">
+            <div class="max-w-[460px] mx-auto space-y-4 pb-6">
+                <!-- Account Banner -->
+                <div class="p-4 rounded-3xl bg-[#131620] border border-white/[0.08] flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div id="inbox-avatar" class="w-11 h-11 rounded-2xl bg-indigo-500/20 text-[#818CF8] flex items-center justify-center text-lg font-extrabold shrink-0">?</div>
+                        <div class="min-w-0">
+                            <div id="inbox-name" class="font-bold text-sm text-white truncate">Neprihlásený hosť</div>
+                            <div id="inbox-sub" class="text-xs text-slate-400 truncate">Prihlás sa pre prijímanie správ od priateľov</div>
+                        </div>
+                    </div>
+                    <button onclick="openAuthModal()" class="shrink-0 px-3.5 py-2 rounded-xl bg-[#6366F1] hover:bg-[#5558E6] text-xs font-bold text-white transition">
+                        Účet
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-white">Doručené</h2>
+                        <p class="text-xs text-slate-400">Zaujímavosti, ktoré ti poslali priatelia</p>
+                    </div>
+                    <button id="btn-mark-read" onclick="markAllInboxRead()" class="hidden text-xs font-semibold text-[#22D3EE] hover:underline">
+                        Označiť ako prečítané
+                    </button>
+                </div>
+
+                <div id="inbox-list" class="space-y-3">
+                    <!-- Populated dynamically -->
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
+    </div>
 
-    <!-- ==================== 3. FIXED BOTTOM NAVIGATION BAR (EXACTLY 3 ITEMS, Z-50) ==================== -->
-    <nav class="fixed bottom-0 inset-x-0 h-[64px] z-50 bg-[#0B0D12]/95 backdrop-blur-xl border-t border-white/[0.08]">
+    <!-- ==================== 3. BOTTOM NAVIGATION BAR (SHRINK-0, 3 ITEMS) ==================== -->
+    <nav class="shrink-0 h-[62px] z-40 bg-[#0B0D12]/95 backdrop-blur-xl border-t border-white/[0.08]">
         <div class="max-w-[460px] mx-auto h-full px-4 grid grid-cols-3 items-center">
             <!-- 1. Feed -->
             <button onclick="switchMainView('feed')" id="nav-feed" class="flex flex-col items-center justify-center gap-1 py-1 text-[#818CF8] transition">
@@ -353,7 +330,7 @@
                 </button>
             </div>
 
-            <!-- Active @handles from Firestore -->
+            <!-- Active @handles -->
             <div>
                 <div class="text-[11px] font-semibold text-slate-400 mb-1.5">Aktívne účty v SmarToku (klikni pre výber):</div>
                 <div id="share-contacts-list" class="flex flex-wrap gap-1.5">
@@ -492,7 +469,7 @@
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // =========================================================
-        // 1. CATEGORIES & 20 COMPLETE SLOVAK 4-PAGE ZAUJÍMAVOSTI
+        // 1. CATEGORIES & EXPANDED 60-STORY SLOVAK DATABASE (3-PAGE E-BOOKS)
         // =========================================================
         const CATEGORIES = [
             { name: "Všetko", emoji: "✨" },
@@ -504,8 +481,7 @@
             { name: "Príroda", emoji: "🌿" }
         ];
 
-        const BUILTIN_20_ZAUJIMAVOSTI = [
-            // 1. Psychológia (quiz)
+        const BASE_20_ZAUJIMAVOSTI = [
             {
                 category: "Psychológia",
                 emoji: "⏳",
@@ -513,41 +489,24 @@
                 author: "@kognicia_sk",
                 title: "Prečo čas v spomienkach plynie inak?",
                 likes: 418,
-                pages: [
-                    {
-                        label: "Úvodný príbeh",
-                        heading: "Paradox letnej dovolenky",
-                        body: "Týždeň na novom mieste ubehne priamo pri prežívaní ako voda, no keď si naň neskôr spomínaš, zdá sa ti, že trval celú večnosť.",
-                        highlight: "Mozog nepočíta sekundy ako stopky — meria čas podľa množstva nových zážitkov, ktoré stihol uložiť."
-                    },
-                    {
-                        label: "Hlbšie vysvetlenie",
-                        heading: "Úsporný režim rutiny",
-                        body: "Keď kráčaš každý deň tou istou cestou, <strong>hipokampus</strong> prepne na autopilota a prestane ukladať detaily. Naopak, <strong>nové podnety</strong> nútia mozog vytvárať hustú sieť čerstvých pamäťových stôp."
-                    },
-                    {
-                        label: "Otestuj sa",
-                        heading: "Rýchly kvíz o vnímaní času",
-                        body: "Vyber správnu odpoveď podľa výskumov neurológa Davida Eaglemana:",
-                        interactive: {
-                            type: "quiz",
-                            question: "Čo najviac rozširuje naše subjektívne vnímanie uplynulého roka?",
-                            options: [
-                                { text: "Pravidelné zaraďovanie nových zážitkov a zmena prostredia", correct: true },
-                                { text: "Prísne dodržiavanie identického denného harmonogramu", correct: false },
-                                { text: "Častejšie sledovanie hodín a kalendára", correct: false }
-                            ],
-                            explanation: "Správne! Nové zážitky vytvárajú hustejšie spomienky, vďaka čomu tvoj život pôsobí bohatšie."
-                        }
-                    },
-                    {
-                        label: "Čo si z toho vziať",
-                        heading: "Mini-návyk na bohatší rok",
-                        body: "Raz za týždeň zmeň trasu domov, vyskúšaj nové jedlo alebo sa nauč drobnú zručnosť. Prebudíš tým svoj mozog z autopilota."
-                    }
-                ]
+                quickFact: "Mozog nepočíta sekundy ako stopky — dĺžku spomienky meria podľa množstva nových detailov, ktoré stihol uložiť.",
+                p1Paragraphs: [
+                    "Týždeň na novej dovolenke ubehne priamo pri prežívaní ako voda, no keď si naň o mesiac spomínaš, zdá sa ti, že trval celú večnosť.",
+                    "Keď kráčaš každý deň tou istou cestou, <strong>hipokampus</strong> prepne do úsporného režimu autopilota a prestane ukladať opakujúce sa podnety."
+                ],
+                interactive: {
+                    type: "quiz",
+                    question: "Čo najviac rozširuje naše subjektívne vnímanie uplynulého roka?",
+                    options: [
+                        { text: "Pravidelné zaraďovanie nových zážitkov a zmena prostredia", correct: true },
+                        { text: "Prísne dodržiavanie identického denného harmonogramu", correct: false },
+                        { text: "Častejšie sledovanie hodín a kalendára", correct: false }
+                    ],
+                    explanation: "Správne! Nové zážitky vytvárajú hustejšie pamäťové stopy, vďaka čomu tvoj život pôsobí bohatšie a dlhšie."
+                },
+                p3Paragraph: "Neurológ David Eagleman ukázal, že pri náhlych alebo neznámych situáciách mozog zapisuje informácie oveľa hustejšie. Preto sa nám detstvo zdá také dlhé — takmer všetko v ňom bolo po prvýkrát.",
+                takeaway: "Raz za týždeň zmeň trasu domov, vyskúšaj nové jedlo alebo sa nauč drobnú zručnosť. Prebudíš tým svoj mozog z autopilota."
             },
-            // 2. Veda (flip)
             {
                 category: "Veda",
                 emoji: "🌌",
@@ -555,38 +514,21 @@
                 author: "@fyzika_hrou",
                 title: "Prečo obloha nie je fialová?",
                 likes: 342,
-                pages: [
-                    {
-                        label: "Úvodný fakt",
-                        heading: "Fyzika hovorí fialová, oči vidia modrú",
-                        body: "Slnečné svetlo je zmesou všetkých farieb dúhy. V atmosfére sa najkratšie vlnové dĺžky rozptyľujú najsilnejšie.",
-                        highlight: "Fialová má ešte kratšiu vlnovú dĺžku ako modrá — v atmosfére sa teda rozptyľuje zo všetkých farieb najviac!"
-                    },
-                    {
-                        label: "Hlbšie vysvetlenie",
-                        heading: "Rayleighov rozptyl a ľudské oko",
-                        body: "Slnko vyžaruje o niečo menej fialového svetla než modrého a naše <strong>čapíky v sietnici</strong> reagujú na túto zmes tak, že ju mozgu namiešajú ako jasnú nebeskú modrú."
-                    },
-                    {
-                        label: "Mýtus vs. Realita",
-                        heading: "Otoč kartu a over si najčastejší omyl",
-                        body: "Klikni na kartu nižšie:",
-                        interactive: {
-                            type: "flip",
-                            frontTitle: "MÝTUS",
-                            frontText: "Obloha je modrá preto, lebo sa v nej odráža modrá farba svetových oceánov.",
-                            backTitle: "REALITA",
-                            backText: "Oceány aj obloha sú modré nezávisle od seba — obloha kvôli rozptylu svetla v atmosfére a citlivosti našich čapíkov."
-                        }
-                    },
-                    {
-                        label: "Čo si z toho vziať",
-                        heading: "Svet vidíme cez biologický filter",
-                        body: "Farby okolo nás nie sú len vlastnosťou fotónov, ale výsledkom toho, ako ich prekladá náš zrakový nerv a mozog."
-                    }
-                ]
+                quickFact: "Fialové svetlo má ešte kratšiu vlnovú dĺžku než modré — v atmosfére sa teda rozptyľuje zo všetkých farieb najviac!",
+                p1Paragraphs: [
+                    "Slnečné svetlo je zmesou všetkých farieb dúhy. Keď narazí na molekuly dusíka a kyslíka v atmosfére, najkratšie vlnové dĺžky sa rozptýlia do všetkých strán.",
+                    "Podľa čistej fyziky <strong>Rayleighovho rozptylu</strong> by sme mali nad hlavou vidieť fialovú oblohu — prečo ju teda vnímame ako modrú?"
+                ],
+                interactive: {
+                    type: "flip",
+                    frontTitle: "MÝTUS",
+                    frontText: "Obloha je modrá preto, lebo sa v nej odráža modrá farba svetových oceánov.",
+                    backTitle: "REALITA",
+                    backText: "Oceány aj obloha sú modré nezávisle od seba — obloha kvôli rozptylu svetla v atmosfére a citlivosti čapíkov v našom oku."
+                },
+                p3Paragraph: "Slnko vyžaruje o niečo menej fialového svetla než modrého, časť fialovej pohltí horná atmosféra a naše očné čapíky túto zmes preložia mozgu ako jasnú azúrovú modrú.",
+                takeaway: "Farby okolo nás nie sú len vlastnosťou svetla, ale výsledkom toho, ako ich interpretuje ľudská biológia."
             },
-            // 3. História (reveal)
             {
                 category: "História",
                 emoji: "🏛️",
@@ -594,36 +536,19 @@
                 author: "@kronikar_sk",
                 title: "Alexandrijská knižnica nezhorela za jednu noc",
                 likes: 529,
-                pages: [
-                    {
-                        label: "Úvodný príbeh",
-                        heading: "Najväčší mýtus antiky",
-                        body: "Mnohí si predstavujú jednu apokalyptickú noc, počas ktorej v plameňoch zmizlo celé poznanie staroveku.",
-                        highlight: "V skutočnosti Alexandrijská knižnica zanikala postupne počas niekoľkých storočí."
-                    },
-                    {
-                        label: "Hlbšie vysvetlenie",
-                        heading: "Antické zálohovanie dát",
-                        body: "Július Cézar v roku 48 pred n. l. síce zapálil prístavné sklady, no samotná knižnica fungovala ďalej. Každá loď v prístave musela odovzdať zvitky na <strong>ručné odpísanie</strong>, takže väčšina diel už mala kópie v <strong>Ríme či Pergamone</strong>."
-                    },
-                    {
-                        label: "Odhaľ pointu",
-                        heading: "Čo knižnicu skutočne pochovalo?",
-                        body: "Kliknutím odhaľ historický záver:",
-                        interactive: {
-                            type: "reveal",
-                            buttonText: "Odhaľ pointu",
-                            answer: "Definitívny koniec nespôsobil jeden oheň, ale postupná strata kráľovského financovania, občianske vojny v 3. storočí n. l. a úbytok učencov."
-                        }
-                    },
-                    {
-                        label: "Čo si z toho vziať",
-                        heading: "Poznanie prežije len vtedy, ak sa šíri",
-                        body: "Najlepšou ochranou myšlienok nie je jedna nedobytná pevnosť, ale ich neustále kopírovanie a zdieľanie."
-                    }
-                ]
+                quickFact: "Každá loď kotviaca v Alexandrii musela odovzdať všetky knihy na palube, aby ich pisári ručne odpísali do zbierky.",
+                p1Paragraphs: [
+                    "Mnohí si predstavujú jednu apokalyptickú noc, počas ktorej v plameňoch nenávratne zmizlo celé poznanie staroveku.",
+                    "V skutočnosti slávna <strong>Alexandrijská knižnica</strong> zanikala postupne počas niekoľkých storočí — a väčšina jej najcennejších diel už mala kópie v <strong>Ríme či Pergamone</strong>."
+                ],
+                interactive: {
+                    type: "reveal",
+                    buttonText: "Odhaľ skutočnú príčinu zániku",
+                    answer: "Definitívny koniec nespôsobil jeden požiar, ale postupná strata kráľovského financovania, občianske vojny v 3. storočí n. l. a odchod učencov."
+                },
+                p3Paragraph: "Július Cézar v roku 48 pred n. l. síce zapálil prístavné sklady, no samotná knižnica fungovala ešte stáročia potom. Najväčšou ranou bol až nedostatok peňazí na údržbu papyrusových zvitkov.",
+                takeaway: "Poznanie prežije len vtedy, ak sa aktívne šíri a kopíruje — nie vtedy, keď je zamknuté na jedinom mieste."
             },
-            // 4. Filozofia (highlight)
             {
                 category: "Filozofia",
                 emoji: "🦉",
@@ -631,82 +556,47 @@
                 author: "@stoik_dnes",
                 title: "Prečo nás netrápia veci, ale náš pohľad na ne",
                 likes: 471,
-                pages: [
-                    {
-                        label: "Úvodná myšlienka",
-                        heading: "Múdrosť bývalého otroka",
-                        body: "Epiktétos sa narodil ako otrok v Rímskej ríši, no stal sa jedným z najvplyvnejších filozofov dejín.",
-                        highlight: "Medzi udalosťou a tvojou reakciou existuje malý priestor — práve v ňom leží tvoja sloboda."
-                    },
-                    {
-                        label: "Hlbšie vysvetlenie",
-                        heading: "Dichotómia kontroly",
-                        body: "Stoici rozdeľujú svet na veci, ktoré <strong>máme pod kontrolou</strong> (naše činy, slová, postoj), a veci, ktoré <strong>neovplyvníme</strong> (počasie, minulosť, názory cudzích ľudí)."
-                    },
-                    {
-                        label: "Podčiarkni si citát",
-                        heading: "Ťukni na vetu a ulož ju do poznámok",
-                        body: "Vyber si vetu, ktorú si chceš uchovať v Knižnici:",
-                        interactive: {
-                            type: "highlight",
-                            quotes: [
-                                "„Ľudí neznepokojujú samotné veci, ale predstavy a úsudky, ktoré si o nich vytvárajú.“ — Epiktétos",
-                                "„Šťastie a sloboda začínajú jasným pochopením jedného princípu: niektoré veci sú v našej moci a iné nie.“"
-                            ]
-                        }
-                    },
-                    {
-                        label: "Čo si z toho vziať",
-                        heading: "Otázka pred každým rozčúlením",
-                        body: "Keď nabudúce uviazneš v zápche alebo dostaneš nepríjemnú správu, opýtaj sa: Čo konkrétne môžem urobiť práve teraz?"
-                    }
-                ]
+                quickFact: "Epiktétos prežil mladosť ako zotročený človek v Ríme, no jeho učenie dodnes pomáha lídrom aj psychológom.",
+                p1Paragraphs: [
+                    "Dve osoby zažijú presne tú istú dopravnú zápchu alebo nepríjemnú kritiku. Jedna stratí pokoj na celý deň, druhá situáciu využije na počúvanie audioknihy.",
+                    "Stoická filozofia učí o <strong>dichotómii kontroly</strong>: rozlišovať medzi tým, čo máme v moci (naše činy a postoj), a tým, čo neovplyvníme."
+                ],
+                interactive: {
+                    type: "highlight",
+                    quotes: [
+                        "„Ľudí neznepokojujú samotné veci, ale predstavy a úsudky, ktoré si o nich vytvárajú.“ — Epiktétos",
+                        "„Šťastie a sloboda začínajú jasným pochopením jedného princípu: niektoré veci sú v našej moci a iné nie.“"
+                    ]
+                },
+                p3Paragraph: "Práve z tohto antického princípu vznikla moderná kognitívno-behaviorálna terapia (KBT). Medzi podnetom a tvojou reakciou vždy existuje malý priestor na slobodnú voľbu.",
+                takeaway: "Pred každým rozčúlením si polož otázku: Je toto v mojej moci zmeniť? Ak áno, konaj; ak nie, ušetri energiu."
             },
-            // 5. Technológie (scale)
             {
                 category: "Technológie",
                 emoji: "⚡",
                 readTime: "~1 min",
-                author: "@tech_archív",
+                author: "@tech_archiv",
                 title: "Počítač Apolla 11 mal len 4 KB pamäte RAM",
                 likes: 615,
-                pages: [
-                    {
-                        label: "Úvodný fakt",
-                        heading: "Na Mesiac s výkonom kalkulačky",
-                        body: "V júli 1969 naviedol palubný počítač AGC astronautov na povrch Mesiaca s operačnou pamäťou len 2 048 slov (~4 KB).",
-                        highlight: "Dnešná obyčajná USB-C nabíjačka má v sebe výkonnejší mikročip než navádzací počítač Apolla."
-                    },
-                    {
-                        label: "Hlbšie vysvetlenie",
-                        heading: "Kód utkaný medeným drôtom",
-                        body: "Tím pod vedením <strong>Margaret Hamiltonovej</strong> navrhol prioritný plánovač úloh, ktorý pri preťažení radaru tesne pred pristátím <strong>zahodil menej dôležité procesy</strong> a udržal riadenie motora."
-                    },
-                    {
-                        label: "Interaktívna mierka",
-                        heading: "Porovnaj výpočtový výkon v čase",
-                        body: "Posuň posuvník od roku 1969 po dnešok:",
-                        interactive: {
-                            type: "scale",
-                            minLabel: "1969 • Apollo AGC",
-                            maxLabel: "2026 • Moderný smartfón",
-                            unit: "násobok výkonu",
-                            stops: [
-                                { at: 0, label: "4 KB RAM • 0,043 MHz", desc: "Stačilo na presné pristátie dvoch ľudí na Mesiaci." },
-                                { at: 35, label: "1995 • PC Pentium (16 MB RAM)", desc: "4 000× viac pamäte než celá misia Apollo 11." },
-                                { at: 70, label: "2010 • Prvé smartfóny (512 MB RAM)", desc: "130 000× viac pamäte v tvojom vrecku." },
-                                { at: 100, label: "Dnes • 8–16 GB RAM + AI čipy", desc: "Viac než 2 000 000× väčšia pamäť než riadiaci počítač Apolla." }
-                            ]
-                        }
-                    },
-                    {
-                        label: "Čo si z toho vziať",
-                        heading: "Obmedzenia rodia genialitu",
-                        body: "Keď máš obmedzené zdroje alebo čas, núti ťa to sústrediť sa iba na to, čo je skutočne podstatné."
-                    }
-                ]
+                quickFact: "Dnešná obyčajná USB-C nabíjačka má v sebe výkonnejší mikročip než navádzací počítač, ktorý pristál na Mesiaci.",
+                p1Paragraphs: [
+                    "V júli 1969 naviedol palubný počítač AGC astronautov na povrch Mesiaca s operačnou pamäťou len 2 048 slov (približne 4 kilobajty).",
+                    "Tím pod vedením <strong>Margaret Hamiltonovej</strong> navrhol inteligentný plánovač úloh, ktorý pri preťažení tesne pred pristátím <strong>zahodil menej dôležité procesy</strong> a udržal riadenie motora."
+                ],
+                interactive: {
+                    type: "scale",
+                    minLabel: "1969 • Apollo AGC",
+                    maxLabel: "2026 • Moderný smartfón",
+                    stops: [
+                        { at: 0, label: "4 KB RAM • 0,043 MHz", desc: "Stačilo na presné pristátie dvoch ľudí na Mesiaci." },
+                        { at: 35, label: "1995 • PC Pentium (16 MB RAM)", desc: "4 000× viac pamäte než celá misia Apollo 11." },
+                        { at: 70, label: "2010 • Prvé smartfóny (512 MB RAM)", desc: "130 000× viac pamäte v tvojom vrecku." },
+                        { at: 100, label: "Dnes • 8–16 GB RAM + AI čipy", desc: "Viac než 2 000 000× väčšia pamäť než riadiaci počítač Apolla." }
+                    ]
+                },
+                p3Paragraph: "Program pre Apollo bol doslova ručne tkaný medenými drôtmi cez magnetické jadrá — inžinieri mu hovorili „LOL pamäť“ (Little Old Lady memory), pretože ho tkali skúsené textilné pracovníčky.",
+                takeaway: "Obmedzené zdroje rodia najčistejšie riešenia — keď nemáš priestor na zbytočnosti, sústredíš sa na podstatu."
             },
-            // 6. Príroda (quiz)
             {
                 category: "Príroda",
                 emoji: "🌿",
@@ -714,117 +604,66 @@
                 author: "@lesny_kod",
                 title: "Wood Wide Web: Ako si stromy posielajú správy",
                 likes: 583,
-                pages: [
-                    {
-                        label: "Úvodný príbeh",
-                        heading: "Podzemný internet pod tvojimi nohami",
-                        body: "Keď kráčaš lesom, pod povrchom pôdy sú korene stromov prepojené hustou sieťou mykoríznych húb.",
-                        highlight: "Stromy si cez hubové vlákna posielajú vodu, uhlík aj chemické varovania pred škodcami."
-                    },
-                    {
-                        label: "Hlbšie vysvetlenie",
-                        heading: "Materské stromy živia mladé sadenice",
-                        body: "Ekológka <strong>Suzanne Simardová</strong> dokázala, že veľké <strong>materské stromy</strong> posielajú živiny mladým stromčekom v hlbokom tieni. Huby za túto prenosovú sieť dostávajú cukry z fotosyntézy."
-                    },
-                    {
-                        label: "Otestuj sa",
-                        heading: "Over si, ako funguje lesná sieť",
-                        body: "Vyber správnu odpoveď:",
-                        interactive: {
-                            type: "quiz",
-                            question: "Čím stromy „platia“ hubám za prenos informácií a živín?",
-                            options: [
-                                { text: "Cukrami, ktoré vyrobia zo slnečného žiarenia", correct: true },
-                                { text: "Kyslíkom uvoľňovaným cez korene", correct: false },
-                                { text: "Teplom z rozkladu opadaného lístia", correct: false }
-                            ],
-                            explanation: "Presne tak! Huby nevedia fotosyntetizovať, preto od stromov prijímajú cukry výmenou za minerály."
-                        }
-                    },
-                    {
-                        label: "Čo si z toho vziať",
-                        heading: "Spolupráca poráža izoláciu",
-                        body: "Aj v prírode prežívajú najlepšie tie ekosystémy, ktoré zdieľajú zdroje a varovania včas."
-                    }
-                ]
+                quickFact: "Pod jedinou stopou lesnej pôdy sa môže ukrývať až niekoľko kilometrov mikroskopických hubových vlákien.",
+                p1Paragraphs: [
+                    "Keď kráčaš lesom, pod povrchom pôdy sú korene stromov prepojené hustou sieťou mykoríznych húb.",
+                    "Ekológka <strong>Suzanne Simardová</strong> dokázala, že veľké <strong>materské stromy</strong> posielajú cez túto sieť vodu, uhlík aj chemické varovania mladým stromčekom rastúcim v hlbokom tieni."
+                ],
+                interactive: {
+                    type: "quiz",
+                    question: "Čím stromy „platia“ hubám za prenos informácií a živín?",
+                    options: [
+                        { text: "Cukrami, ktoré vyrobia zo slnečného žiarenia", correct: true },
+                        { text: "Kyslíkom uvoľňovaným cez korene", correct: false },
+                        { text: "Teplom z rozkladu opadaného lístia", correct: false }
+                    ],
+                    explanation: "Presne tak! Huby nevedia fotosyntetizovať, preto od stromov prijímajú cukry výmenou za minerály a prenosovú sieť."
+                },
+                p3Paragraph: "Keď strom napadne podkôrny hmyz, do hubovej siete vyšle chemický signál. Susedné stromy tak dokážu zvýšiť produkciu obranných trieslovín ešte skôr, než k nim škodca dorazí.",
+                takeaway: "V prírode prežívajú najlepšie tie ekosystémy, ktoré zdieľajú zdroje a varovania včas namiesto izolácie."
             },
-            // 7. Veda (reveal)
             {
                 category: "Veda",
                 emoji: "🧬",
                 readTime: "~1 min",
                 author: "@veda_sk",
-                title: "Prečo máš v tele viac baktérií než vlastných buniek?",
+                title: "V tele máš viac baktérií než vlastných buniek",
                 likes: 389,
-                pages: [
-                    {
-                        label: "Úvodný fakt",
-                        heading: "Kráčajúci ekosystém",
-                        body: "Ľudské telo tvorí približne 30 biliónov ľudských buniek. Spolu s nimi však v tebe žije asi 38 biliónov mikroorganizmov.",
-                        highlight: "Tvoj črevný mikrobióm váži zhruba 1 až 2 kilogramy — podobne ako ľudský mozog."
-                    },
-                    {
-                        label: "Hlbšie vysvetlenie",
-                        heading: "Druhý mozog v tráviacom trakte",
-                        body: "Črevné baktérie pomáhajú tráviť vlákninu, trénujú imunitný systém a podieľajú sa na tvorbe až <strong>90 % sérotonínu</strong> v tele prostredníctvom osi črevo–mozog."
-                    },
-                    {
-                        label: "Odhaľ pointu",
-                        heading: "Koľko génov nesie tvoj mikrobióm?",
-                        body: "Klikni a zisti rozdiel oproti ľudskej DNA:",
-                        interactive: {
-                            type: "reveal",
-                            buttonText: "Odhaľ pointu",
-                            answer: "Kým ľudský genóm obsahuje asi 20 000 génov, tvoj mikrobióm dohromady nesie viac než 2 milióny mikrobiálnych génov!"
-                        }
-                    },
-                    {
-                        label: "Čo si z toho vziať",
-                        heading: "Kŕmiš nielen seba",
-                        body: "Pestrá rastlinná strava a fermentované potraviny priamo posilňujú miliardy spojencov v tvojom tele."
-                    }
-                ]
+                quickFact: "Tvoj črevný mikrobióm váži zhruba 1 až 2 kilogramy — takmer rovnako ako ľudský mozog.",
+                p1Paragraphs: [
+                    "Ľudské telo tvorí približne 30 biliónov ľudských buniek. Spolu s nimi však v tebe žije asi 38 biliónov mikroorganizmov.",
+                    "Títo mikroskopickí spojenci pomáhajú tráviť vlákninu, trénujú imunitný systém a podieľajú sa na tvorbe až <strong>90 % sérotonínu</strong> v tele prostredníctvom osi črevo–mozog."
+                ],
+                interactive: {
+                    type: "reveal",
+                    buttonText: "Odhaľ pomer ľudských a mikrobiálnych génov",
+                    answer: "Kým ľudský genóm obsahuje asi 20 000 génov, tvoj mikrobióm dohromady nesie viac než 2 milióny mikrobiálnych génov!"
+                },
+                p3Paragraph: "Zloženie mikrobiómu je takmer také jedinečné ako odtlačok prsta. Ovplyvňuje nielen trávenie, ale aj hladinu energie, kvalitu spánku a odolnosť voči zápalom.",
+                takeaway: "Pestrá rastlinná strava a fermentované potraviny priamo posilňujú miliardy spojencov v tvojom tele."
             },
-            // 8. Psychológia (flip)
             {
                 category: "Psychológia",
                 emoji: "🪞",
                 readTime: "~1 min",
                 author: "@mysel_sk",
-                title: "Efekt reflektora: Prečo si ľudia všímajú menej, než si myslíš",
+                title: "Efekt reflektora: Ľudia si všímajú menej, než myslíš",
                 likes: 492,
-                pages: [
-                    {
-                        label: "Úvodný príbeh",
-                        heading: "Experiment s trápnym tričkom",
-                        body: "Psychológ Thomas Gilovich požiadal študentov, aby vošli do miestnosti v krikľavom tričku s tvárou speváka Barryho Manilowa a odhadli, koľko ľudí si to všimne.",
-                        highlight: "Študenti tipovali, že si tričko všimne 50 % ľudí v miestnosti. V skutočnosti to bolo menej než 25 %."
-                    },
-                    {
-                        label: "Hlbšie vysvetlenie",
-                        heading: "Každý je centrom vlastného vesmíru",
-                        body: "<strong>Efekt reflektora (Spotlight Effect)</strong> vzniká preto, lebo sme uväznení vo vlastnej hlave a preceňujeme mieru, do akej ostatní analyzujú náš vzhľad či drobné prerieknutia."
-                    },
-                    {
-                        label: "Mýtus vs. Realita",
-                        heading: "Otoč kartu a zbav sa zbytočnej trémy",
-                        body: "Ťukni na kartu:",
-                        interactive: {
-                            type: "flip",
-                            frontTitle: "POCIT V HLAVE",
-                            frontText: "„Všetci v miestnosti si zapamätali moje zaváhanie a celý večer o ňom premýšľajú.“",
-                            backTitle: "REALITA",
-                            backText: "Ostatní riešia najmä to, ako oni sami pôsobia na okolie — tvoj drobný omyl zabudnú do pár minút."
-                        }
-                    },
-                    {
-                        label: "Čo si z toho vziať",
-                        heading: "Odvaha konať slobodnejšie",
-                        body: "Keď sa nabudúce budeš báť položiť otázku alebo vyskúšať niečo nové, spomeň si, že reflektor na teba v skutočnosti nesvieti."
-                    }
-                ]
+                quickFact: "V slávnom experimente študenti tipovali, že si ich krikľavé tričko všimne 50 % ľudí — všimlo si ho menej než 25 %.",
+                p1Paragraphs: [
+                    "Každý z nás niekedy prežíval drobný trapas, zlý účes alebo zakoktanie sa počas prezentácie s pocitom, že sa naňho pozerá celá miestnosť.",
+                    "<strong>Efekt reflektora (Spotlight Effect)</strong> vzniká preto, lebo sme uväznení vo vlastnej perspektíve a preceňujeme mieru, do akej ostatní analyzujú náš vzhľad."
+                ],
+                interactive: {
+                    type: "flip",
+                    frontTitle: "POCIT V HLAVE",
+                    frontText: "„Všetci v miestnosti si zapamätali moje zaváhanie a celý večer o ňom premýšľajú.“",
+                    backTitle: "REALITA",
+                    backText: "Ostatní riešia najmä to, ako oni sami pôsobia na okolie — tvoj drobný omyl zabudnú do pár minút."
+                },
+                p3Paragraph: "Psychológ Thomas Gilovich dokázal, že ľudia sú zaneprázdnení vlastnými starosťami rovnako ako ty. Keď si tento jav uvedomíš, okamžite klesne sociálna úzkosť.",
+                takeaway: "Neboj sa položiť otázku alebo vyskúšať niečo nové — imaginárny reflektor na teba v skutočnosti nesvieti."
             },
-            // 9. História (quiz)
             {
                 category: "História",
                 emoji: "🧱",
@@ -832,80 +671,46 @@
                 author: "@antika_sk",
                 title: "Tajomstvo rímskeho betónu, ktorý sa sám opravuje",
                 likes: 445,
-                pages: [
-                    {
-                        label: "Úvodný fakt",
-                        heading: "2 000 rokov v morskej vode bez prasklín",
-                        body: "Rímsky Panteón má dodnes najväčšiu nevystuženú betónovú kupolu na svete a staroveké prístavné móla v Stredozemnom mori sú pevnejšie než moderný betón.",
-                        highlight: "Kým dnešný železobetón degraduje za pár desaťročí, rímsky betón v morskej vode dokonca silnel."
-                    },
-                    {
-                        label: "Hlbšie vysvetlenie",
-                        heading: "Miešanie za horúca a vápenné hrudky",
-                        body: "Vedci z MIT zistili, že Rimania miešali nehasené vápno so sopečným popolom pri <strong>vysokých teplotách</strong>. V betóne tak ostali malé <strong>vápenné zhluky</strong>, ktoré pri kontakte s dažďovou vodou vykryštalizujú a <strong>samovoľne zacelia praskliny</strong>."
-                    },
-                    {
-                        label: "Otestuj sa",
-                        heading: "Čo spúšťa samoopravu rímskeho betónu?",
-                        body: "Vyber správnu možnosť:",
-                        interactive: {
-                            type: "quiz",
-                            question: "Aká zložka v rímskom betóne dokáže po vniknutí vody vyplniť nové trhliny?",
-                            options: [
-                                { text: "Vápenné hrudky vytvorené pri miešaní za horúca", correct: true },
-                                { text: "Rozdrvené mramorové sochy", correct: false },
-                                { text: "Olovené rúrky ukryté v základoch", correct: false }
-                            ],
-                            explanation: "Správne! Voda rozpustí vápnik v hrudkách a ten znovu stvrdne ako uhličitan vápenatý priamo v trhline."
-                        }
-                    },
-                    {
-                        label: "Čo si z toho vziať",
-                        heading: "Staré recepty inšpirujú budúcnosť",
-                        body: "Moderní inžinieri dnes podľa rímskeho postupu vyvíjajú ekologickejší samoopravný betón."
-                    }
-                ]
+                quickFact: "Rímsky Panteón má dodnes najväčšiu nevystuženú betónovú kupolu na svete — stojí už takmer 1 900 rokov.",
+                p1Paragraphs: [
+                    "Kým moderný železobetón začína degradovať po niekoľkých desaťročiach, rímske prístavné móla v Stredozemnom mori vplyvom morskej vody dokonca silneli.",
+                    "Vedci z MIT zistili, že Rimania miešali nehasené vápno so sopečným popolom pri <strong>vysokých teplotách</strong>, čím v betóne ostali malé <strong>vápenné hrudky</strong>."
+                ],
+                interactive: {
+                    type: "quiz",
+                    question: "Aká zložka v rímskom betóne dokáže po vniknutí dažďovej vody vyplniť nové trhliny?",
+                    options: [
+                        { text: "Vápenné hrudky vytvorené pri miešaní za horúca", correct: true },
+                        { text: "Rozdrvené mramorové sochy", correct: false },
+                        { text: "Olovené rúrky ukryté v základoch", correct: false }
+                    ],
+                    explanation: "Správne! Voda rozpustí vápnik v hrudkách a ten znovu vykryštalizuje ako uhličitan vápenatý priamo v trhline."
+                },
+                p3Paragraph: "Tieto biele vápenné zhluky sa dlho považovali za chybu pri miešaní. Ukázalo sa však, že išlo o geniálny zámer, ktorý betónu daroval schopnosť regenerácie.",
+                takeaway: "Staroveké technológie často ukrývajú princípy udržateľnosti, ktoré dnes nanovo objavujú moderní inžinieri."
             },
-            // 10. Technológie (highlight)
             {
                 category: "Technológie",
                 emoji: "🔐",
                 readTime: "~1 min",
                 author: "@krypto_svet",
-                title: "Ako môžu dvaja ľudia vytvoriť tajný kľúč na verejnosti?",
+                title: "Ako vytvoriť tajný kľúč priamo pred očami špiónov?",
                 likes: 378,
-                pages: [
-                    {
-                        label: "Úvodná hádanka",
-                        heading: "Šifrovanie bez osobného stretnutia",
-                        body: "Keď otvoríš bankovú aplikáciu, tvoj telefón a server banky sa nikdy predtým nevideli — a predsa si dohodnú tajný kľúč cez verejný internet.",
-                        highlight: "Diffieho-Hellmanova výmena kľúčov funguje presne ako miešanie farieb, ktoré sa nedá vrátiť späť."
-                    },
-                    {
-                        label: "Hlbšie vysvetlenie",
-                        heading: "Triky s jednosmernou matematikou",
-                        body: "Obaja si vyberú spoločnú verejnú farbu (žltú) a primiešajú do nej svoju <strong>tajnú farbu</strong>. Výsledné zmesi si pošlú verejne — odpočúvač ich síce vidí, no bez tajných farieb nevie vypočítať spoločný odtieň, ku ktorému obaja dospejú."
-                    },
-                    {
-                        label: "Podčiarkni si myšlienku",
-                        heading: "Ulož si kľúčový princíp modernej bezpečnosti",
-                        body: "Klikni na vetu pre uloženie do poznámok:",
-                        interactive: {
-                            type: "highlight",
-                            quotes: [
-                                "„Moderná kryptografia nestojí na utajení algoritmu, ale na matematických operáciách, ktoré idú ľahko jedným smerom a takmer nemožne späť.“",
-                                "„Každé bezpečné pripojenie HTTPS na webe využíva výmenu kľúčov priamo pred očami celého internetu.“"
-                            ]
-                        }
-                    },
-                    {
-                        label: "Čo si z toho vziať",
-                        heading: "Elegancia čistej matematiky",
-                        body: "Aj zdanlivo neriešiteľný problém — dohodnúť sa na tajomstve v miestnosti plnej špiónov — má čisté matematické riešenie."
-                    }
-                ]
+                quickFact: "Diffieho-Hellmanova výmena kľúčov chráni takmer každé otvorenie bankovej aplikácie či webstránky HTTPS.",
+                p1Paragraphs: [
+                    "Keď sa pripojíš na nový e-shop, tvoj telefón a server sa nikdy predtým nestretli — a predsa si cez verejný internet dohodnú spoločné tajné heslo.",
+                    "Funguje to podobne ako <strong>miešanie farieb</strong>: obaja pridajú svoju tajnú farbu do spoločnej verejnej farby a vymenia si výsledné zmesi."
+                ],
+                interactive: {
+                    type: "highlight",
+                    quotes: [
+                        "„Moderná kryptografia nestojí na utajení algoritmu, ale na matematických operáciách, ktoré idú ľahko jedným smerom a takmer nemožne späť.“",
+                        "„Aj v miestnosti plnej odpočúvačov si dvaja ľudia dokážu dohodnúť tajomstvo pomocou čistej matematiky.“"
+                    ]
+                },
+                p3Paragraph: "Odpočúvač síce zachytí obe zmiešané farby, no bez jednej z pôvodných tajných farieb nedokáže namiešať finálny spoločný odtieň, ku ktorému obaja dospejú.",
+                takeaway: "Elegantná matematika dokáže vyriešiť aj problém, ktorý sa na prvý pohľad zdá logicky nemožný."
             },
-            // 11. Filozofia (scale)
             {
                 category: "Filozofia",
                 emoji: "⛵",
@@ -913,42 +718,24 @@
                 author: "@paradox_sk",
                 title: "Théseova loď: Kedy prestávaš byť tou istou osobou?",
                 likes: 412,
-                pages: [
-                    {
-                        label: "Úvodný paradox",
-                        heading: "Tisíc vymenených dosiek",
-                        body: "Aténčania uchovávali legendárnu loď hrdinu Thésea. Postupne však zhnila každá jedna drevená doska a nahradili ju novou.",
-                        highlight: "Ak na lodi nezostal ani jediný pôvodný kus dreva, je to stále Théseova loď?"
-                    },
-                    {
-                        label: "Hlbšie vysvetlenie",
-                        heading: "Ľudské telo ako Théseova loď",
-                        body: "Väčšina buniek v tvojom tele sa za niekoľko rokov obnoví, zmenia sa tvoje názory, spomienky aj návyky. Identita preto nie je nemenná hmota, ale <strong>kontinuita príbehu a vzťahov</strong>."
-                    },
-                    {
-                        label: "Interaktívna mierka",
-                        heading: "Čo podľa teba najviac definuje tvoju identitu?",
-                        body: "Posuň posuvník medzi dvoma pólmi filozofickej debaty:",
-                        interactive: {
-                            type: "scale",
-                            minLabel: "Fyzická kontinuita tela",
-                            maxLabel: "Spomienky, hodnoty a činy",
-                            unit: "váha vedomia",
-                            stops: [
-                                { at: 0, label: "100 % telo • Materiálny pohľad", desc: "Identita je viazaná na fyzický mozog a organizmus." },
-                                { at: 50, label: "50 / 50 • Rovnováha tela a príbehu", desc: "Sme spojením biológie aj skúseností, ktoré prežívame." },
-                                { at: 100, label: "100 % vedomie • Psychologická kontinuita", desc: "Podľa Johna Locka nás definuje niť našich spomienok a rozhodnutí." }
-                            ]
-                        }
-                    },
-                    {
-                        label: "Čo si z toho vziať",
-                        heading: "Sloboda meniť sa",
-                        body: "Nie si väzňom svojej minulosti — každým novým rozhodnutím doslova vymieňaš dosky svojej vlastnej lode."
-                    }
-                ]
+                quickFact: "Väčšina buniek v tvojom tele sa za niekoľko rokov obnoví — fyzicky si dnes zložení z úplne iných atómov než v detstve.",
+                p1Paragraphs: [
+                    "Aténčania uchovávali legendárnu loď hrdinu Thésea. Postupne však zhnila každá jedna drevená doska a nahradili ju novou.",
+                    "Ak na lodi nezostal ani jediný pôvodný kus dreva, je to stále <strong>Théseova loď</strong> — a čo ak by niekto zo starých dosiek postavil druhú loď?"
+                ],
+                interactive: {
+                    type: "scale",
+                    minLabel: "Fyzická hmota tela",
+                    maxLabel: "Spomienky, hodnoty a činy",
+                    stops: [
+                        { at: 0, label: "100 % telo • Materiálny pohľad", desc: "Identita je viazaná na fyzický mozog a organizmus." },
+                        { at: 50, label: "50 / 50 • Rovnováha tela a príbehu", desc: "Sme spojením biológie aj skúseností, ktoré prežívame." },
+                        { at: 100, label: "100 % vedomie • Psychologická kontinuita", desc: "Podľa Johna Locka nás definuje niť našich spomienok a rozhodnutí." }
+                    ]
+                },
+                p3Paragraph: "Tento antický paradox ukazuje, že osobná identita nie je nemenný kameň, ale nepretržitý prúd spomienok, hodnôt a vzťahov.",
+                takeaway: "Nie si väzňom svojej minulosti — každým novým návykom doslova vymieňaš dosky svojej vlastnej lode."
             },
-            // 12. Príroda (flip)
             {
                 category: "Príroda",
                 emoji: "🐙",
@@ -956,38 +743,21 @@
                 author: "@ocean_sk",
                 title: "Chobotnica má 3 srdcia, modrú krv a 9 mozgov",
                 likes: 634,
-                pages: [
-                    {
-                        label: "Úvodný fakt",
-                        heading: "Najbližšie k mimozemskej inteligencii na Zemi",
-                        body: "Chobotnice sa oddelili od našej evolučnej vetvy pred viac než 500 miliónmi rokov, no dokážu otvárať zaváraninové poháre a riešiť hlavolamy.",
-                        highlight: "Až dve tretiny neurónov chobotnice sa nenachádzajú v hlave, ale priamo v jej ôsmich ramenách."
-                    },
-                    {
-                        label: "Hlbšie vysvetlenie",
-                        heading: "Decentralizovaný nervový systém",
-                        body: "Každé rameno má vlastný nervový uzol a dokáže samostatne ohmatávať a ochutnávať okolie bez čakania na príkaz z centrálneho mozgu. Modrú krv zabezpečuje meďnatý proteín <strong>hemocyanín</strong>, ktorý lepšie viaže kyslík v chladných hlbinách."
-                    },
-                    {
-                        label: "Mýtus vs. Realita",
-                        heading: "Otoč kartu a zisti, prečo chobotnica pri plávaní unavuje srdce",
-                        body: "Ťukni na kartu:",
-                        interactive: {
-                            type: "flip",
-                            frontTitle: "OTÁZKA",
-                            frontText: "Prečo chobotnica radšej kráča po morskom dne, než aby rýchlo plávala?",
-                            backTitle: "ODPOVEĎ",
-                            backText: "Hlavné systémové srdce, ktoré pumpuje krv do tela, sa počas plávania zastaví — preto ju plávanie rýchlo vyčerpá!"
-                        }
-                    },
-                    {
-                        label: "Čo si z toho vziať",
-                        heading: "Inteligencia má mnoho podôb",
-                        body: "Evolúcia dokázala vytvoriť komplexnú myseľ úplne odlišnou architektúrou než u stavovcov."
-                    }
-                ]
+                quickFact: "Až dve tretiny neurónov chobotnice sa nenachádzajú v hlave, ale priamo v jej ôsmich ramenách.",
+                p1Paragraphs: [
+                    "Chobotnice sa oddelili od našej evolučnej vetvy pred viac než 500 miliónmi rokov, no dokážu otvárať zaváraninové poháre a riešiť hlavolamy.",
+                    "Každé rameno má vlastný nervový uzol a dokáže samostatne ohmatávať a ochutnávať okolie bez čakania na príkaz z centrálneho mozgu."
+                ],
+                interactive: {
+                    type: "flip",
+                    frontTitle: "OTÁZKA",
+                    frontText: "Prečo chobotnica radšej kráča po morskom dne, než aby rýchlo plávala?",
+                    backTitle: "ODPOVEĎ",
+                    backText: "Hlavné systémové srdce, ktoré pumpuje krv do tela, sa počas plávania zastaví — preto ju plávanie rýchlo vyčerpá!"
+                },
+                p3Paragraph: "Modrú farbu krvi zabezpečuje meďnatý proteín hemocyanín, ktorý na rozdiel od nášho železitého hemoglobínu oveľa efektívnejšie viaže kyslík v ľadových hlbinách oceánu.",
+                takeaway: "Inteligencia v prírode nevznikla jediným spôsobom — evolúcia dokázala vytvoriť komplexnú myseľ úplne odlišnou cestou."
             },
-            // 13. Veda (scale)
             {
                 category: "Veda",
                 emoji: "🪐",
@@ -995,43 +765,25 @@
                 author: "@kozmos_sk",
                 title: "Keby bolo Slnko veľké ako futbalová lopta",
                 likes: 467,
-                pages: [
-                    {
-                        label: "Úvodná predstava",
-                        heading: "Vesmír je prázdnejší, než ukazujú učebnice",
-                        body: "Na obrázkoch v knihách sú planéty natlačené hneď vedľa Slnka. V skutočnosti by sa taký model nezmestil ani na futbalový štadión.",
-                        highlight: "Ak zmenšíme Slnko (1,39 mil. km) na veľkosť futbalovej lopty (22 cm), Zem bude len zrnko piesku."
-                    },
-                    {
-                        label: "Hlbšie vysvetlenie",
-                        heading: "Prechádzka slnečnou sústavou",
-                        body: "V tomto mierkovom modeli leží <strong>Zem</strong> vo vzdialenosti <strong>24 metrov</strong> od lopty. Najvzdialenejšia planéta <strong>Neptún</strong> je vzdialená viac než <strong>700 metrov</strong> — a najbližšia hviezda Proxima Centauri by ležala až v Austrálii!"
-                    },
-                    {
-                        label: "Interaktívna mierka",
-                        heading: "Prejdi sa po zmenšenej slnečnej sústave",
-                        body: "Posuň posuvník od lopty (Slnka) smerom von:",
-                        interactive: {
-                            type: "scale",
-                            minLabel: "0 m • Slnko (lopta)",
-                            maxLabel: "710 m • Neptún",
-                            unit: "vzdialenosť od Slnka",
-                            stops: [
-                                { at: 0, label: "0 m • Futbalová lopta (22 cm)", desc: "Obsahuje 99,86 % všetkej hmoty celej slnečnej sústavy." },
-                                { at: 20, label: "24 m • Zem (špendlíková hlavička 2 mm)", desc: "Mesiac veľký 0,5 mm obieha len 6 cm od nej." },
-                                { at: 55, label: "123 m • Jupiter (guľôčka 2,2 cm)", desc: "Najväčšia planéta má v tomto modeli veľkosť sklenenej guličky." },
-                                { at: 100, label: "710 m • Neptún (hrášok 7,8 mm)", desc: "Svetlo zo Slnka sem letí viac než 4 hodiny." }
-                            ]
-                        }
-                    },
-                    {
-                        label: "Čo si z toho vziať",
-                        heading: "Perspektíva kozmického ticha",
-                        body: "Uvedomenie si skutočných mierok vesmíru robí našu planétu ešte vzácnejšou."
-                    }
-                ]
+                quickFact: "Slnko obsahuje až 99,86 % všetkej hmoty celej našej slnečnej sústavy.",
+                p1Paragraphs: [
+                    "Na obrázkoch v učebniciach sú planéty natlačené hneď vedľa Slnka. V skutočnosti by sa taký mierkový model nezmestil ani na futbalový štadión.",
+                    "Ak zmenšíme Slnko na veľkosť <strong>futbalovej lopty (22 cm)</strong>, Zem bude len malá špendlíková hlavička vo vzdialenosti <strong>24 metrov</strong>."
+                ],
+                interactive: {
+                    type: "scale",
+                    minLabel: "0 m • Slnko (lopta)",
+                    maxLabel: "710 m • Neptún",
+                    stops: [
+                        { at: 0, label: "0 m • Futbalová lopta (22 cm)", desc: "Obsahuje takmer všetku hmotu slnečnej sústavy." },
+                        { at: 20, label: "24 m • Zem (špendlíková hlavička 2 mm)", desc: "Mesiac veľký 0,5 mm obieha len 6 cm od nej." },
+                        { at: 55, label: "123 m • Jupiter (guľôčka 2,2 cm)", desc: "Najväčšia planéta má veľkosť sklenenej guličky." },
+                        { at: 100, label: "710 m • Neptún (hrášok 7,8 mm)", desc: "Svetlo zo Slnka sem letí viac než 4 hodiny." }
+                    ]
+                },
+                p3Paragraph: "Najbližšia cudzia hviezda Proxima Centauri by v tomto istom modeli ležala vo vzdialenosti viac než 6 000 kilometrov — teda až na druhej strane planéty.",
+                takeaway: "Skutočné mierky vesmíru ukazujú, aký vzácny a krehký ostrov života je naša Zem."
             },
-            // 14. Psychológia (reveal)
             {
                 category: "Psychológia",
                 emoji: "🧩",
@@ -1039,36 +791,19 @@
                 author: "@kognicia_sk",
                 title: "Zeigarnikovej efekt: Prečo ti v hlave hrajú nedokončené úlohy",
                 likes: 511,
-                pages: [
-                    {
-                        label: "Úvodný príbeh",
-                        heading: "Pamäť viedenských čašníkov",
-                        body: "V 20. rokoch 20. storočia si psychologička Bluma Zeigarniková v kaviarni všimla, že čašníci si presne pamätali nezaplatené objednávky, no po zaplatení ich okamžite zabudli.",
-                        highlight: "Náš mozog udržiava nedokončené úlohy v aktívnej pohotovosti ako otvorené karty v prehliadači."
-                    },
-                    {
-                        label: "Hlbšie vysvetlenie",
-                        heading: "Prečo to spôsobuje večerný stres",
-                        body: "Keď si večer ľahneš do postele s nedoriešenými povinnosťami, podvedomie ti ich neustále pripomína. Stačí ich však <strong>zapísať na papier s konkrétnym prvým krokom</strong> a napätie v mozgu klesne."
-                    },
-                    {
-                        label: "Odhaľ pointu",
-                        heading: "Ako tento efekt využiť proti prokrastinácii?",
-                        body: "Klikni a zisti trik spisovateľa Ernesta Hemingwaya:",
-                        interactive: {
-                            type: "reveal",
-                            buttonText: "Odhaľ trik proti prokrastinácii",
-                            answer: "Začni na ťažkej úlohe pracovať len na 2 minúty — akonáhle úlohu otvoríš, Zeigarnikovej efekt ťa prirodzene potiahne dokončiť ju!"
-                        }
-                    },
-                    {
-                        label: "Čo si z toho vziať",
-                        heading: "Zatvor otvorené karty v hlave",
-                        body: "Pred spaním si spíš 3 zajtrajšie priority. Dopraješ tým mozgu povolenie oddychovať."
-                    }
-                ]
+                quickFact: "Náš mozog udržiava nedokončené úlohy v aktívnej pohotovosti ako otvorené karty v internetovom prehliadači.",
+                p1Paragraphs: [
+                    "V 20. rokoch 20. storočia si psychologička Bluma Zeigarniková v kaviarni všimla, že čašníci si presne pamätali nezaplatené objednávky, no po zaplatení ich okamžite zabudli.",
+                    "Keď si večer ľahneš do postele s nedoriešenými povinnosťami, podvedomie ti ich pripomína preto, lebo nemajú uzavretý plán."
+                ],
+                interactive: {
+                    type: "reveal",
+                    buttonText: "Odhaľ 2-minútový trik proti prokrastinácii",
+                    answer: "Začni na ťažkej úlohe pracovať len na 2 minúty — akonáhle úlohu otvoríš, Zeigarnikovej efekt ťa prirodzene potiahne dokončiť ju!"
+                },
+                p3Paragraph: "Výskumy zároveň ukázali, že mozgu netreba úlohu hneď dokončiť, aby prestal stresovať — stačí si zapísať konkrétny čas a prvý krok jej riešenia.",
+                takeaway: "Pred spaním si spíš 3 zajtrajšie priority na papier. Dopraješ tým svojej hlave povolenie vypnúť."
             },
-            // 15. História (highlight)
             {
                 category: "História",
                 emoji: "🧭",
@@ -1076,119 +811,68 @@
                 author: "@kronikar_sk",
                 title: "Eratosthenes zmeral obvod Zeme palicou a tieňom",
                 likes: 478,
-                pages: [
-                    {
-                        label: "Úvodný príbeh",
-                        heading: "Geniálny výpočet z roku 240 pred n. l.",
-                        body: "Grécky učenec Eratosthenes sa dočítal, že v meste Syéné na poludnie počas letného slnovratu slnko svieti priamo na dno hlbokej studne a nevrhá tieň.",
-                        highlight: "V ten istý deň a hodinu v Alexandrii zvislá tyč vrhala tieň pod uhlom 7,2 stupňa."
-                    },
-                    {
-                        label: "Hlbšie vysvetlenie",
-                        heading: "Jednoduchá trojčlenka pre celú planétu",
-                        body: "Uhol 7,2° je presne <strong>1/50 celého kruhu (360°)</strong>. Eratosthenes dal zmerať vzdialenosť medzi mestami (približne 800 km), vynásobil ju päťdesiatimi a dostal <strong>40 000 km</strong> — s presnosťou na menej než 2 %!"
-                    },
-                    {
-                        label: "Podčiarkni si myšlienku",
-                        heading: "Ulož si tento triumf ľudskej zvedavosti",
-                        body: "Ťukni na vetu:",
-                        interactive: {
-                            type: "highlight",
-                            quotes: [
-                                "„Na zmeranie celej planéty nepotreboval Eratosthenes družice — stačila mu zvedavosť, geometria a jeden tieň.“",
-                                "„Starovekí učenci nielenže vedeli, že Zem je guľatá, ale dokázali presne vypočítať jej rozmer.“"
-                            ]
-                        }
-                    },
-                    {
-                        label: "Čo si z toho vziať",
-                        heading: "Sila základných princípov",
-                        body: "Keď rozumieš základným zákonom prírody, dokážeš z malého pozorovania odvodiť obrovské súvislosti."
-                    }
-                ]
+                quickFact: "Už v roku 240 pred n. l. vypočítal Eratosthenes obvod Zeme (40 000 km) s presnosťou na menej než 2 %.",
+                p1Paragraphs: [
+                    "Grécky učenec Eratosthenes sa dočítal, že v meste Syéné na poludnie počas letného slnovratu slnko svieti priamo na dno hlbokej studne a nevrhá tieň.",
+                    "V ten istý deň a hodinu v Alexandrii zvislá tyč vrhala tieň pod uhlom <strong>7,2 stupňa</strong> — čo je presne <strong>1/50 celého kruhu (360°)</strong>."
+                ],
+                interactive: {
+                    type: "highlight",
+                    quotes: [
+                        "„Na zmeranie celej planéty nepotreboval Eratosthenes družice — stačila mu zvedavosť, geometria a jeden tieň.“",
+                        "„Starovekí učenci nielenže vedeli, že Zem je guľatá, ale dokázali presne vypočítať jej rozmer.“"
+                    ]
+                },
+                p3Paragraph: "Eratosthenes dal profesionálnym meračom krokov zmerať vzdialenosť medzi oboma mestami (približne 800 km), vynásobil ju päťdesiatimi a získal obvod celej planéty.",
+                takeaway: "Keď rozumieš základným zákonom prírody, dokážeš aj z malého pozorovania odvodiť obrovské súvislosti."
             },
-            // 16. Technológie (quiz)
             {
                 category: "Technológie",
                 emoji: "🛰️",
                 readTime: "~1 min",
-                author: "@tech_archív",
+                author: "@tech_archiv",
                 title: "Prečo GPS potrebuje Einsteinovu teóriu relativity?",
                 likes: 536,
-                pages: [
-                    {
-                        label: "Úvodný fakt",
-                        heading: "Čas na obežnej dráhe tiká rýchlejšie",
-                        body: "Družice GPS obiehajú vo výške 20 200 km rýchlosťou 14 000 km/h. Podľa Einsteina čas plynie inak v slabšej gravitácii aj pri vysokej rýchlosti.",
-                        highlight: "Bez korekcie relativity by sa tvoja navigácia v mobile každý deň pomýlila o približne 10 kilometrov!"
-                    },
-                    {
-                        label: "Hlbšie vysvetlenie",
-                        heading: "Súboj dvoch relativistických efektov",
-                        body: "Kvôli vysokej rýchlosti idú hodiny na satelite o <strong>7 mikrosekúnd denne pomalšie</strong>. No kvôli slabšej gravitácii Zeme idú o <strong>45 mikrosekúnd denne rýchlejšie</strong>. Výsledný rozdiel +38 mikrosekúnd by pri rýchlosti svetla znamenal obrovskú chybu polohy."
-                    },
-                    {
-                        label: "Otestuj sa",
-                        heading: "Over si, ako funguje GPS",
-                        body: "Vyber správnu odpoveď:",
-                        interactive: {
-                            type: "quiz",
-                            question: "Prečo musí GPS korigovať atómové hodiny na satelitoch?",
-                            options: [
-                                { text: "Kvôli rozdielu v plynutí času podľa špeciálnej a všeobecnej relativity", correct: true },
-                                { text: "Kvôli zamŕzaniu batérií v tieni Zeme", correct: false },
-                                { text: "Kvôli magnetickým búrkam v atmosfére", correct: false }
-                            ],
-                            explanation: "Presne tak! Einsteinova abstraktná fyzika je nevyhnutnou súčasťou každej navigácie v aute."
-                        }
-                    },
-                    {
-                        label: "Čo si z toho vziať",
-                        heading: "Teoretická veda mení každodenný život",
-                        body: "Objavy, ktoré sa na začiatku zdajú čisto akademické, sa o pár desaťročí stanú neviditeľným základom moderných technológií."
-                    }
-                ]
+                quickFact: "Bez korekcie relativity by sa tvoja navigácia v mobile každý deň pomýlila o približne 10 kilometrov!",
+                p1Paragraphs: [
+                    "Družice GPS obiehajú vo výške 20 200 km rýchlosťou 14 000 km/h. Podľa Einsteina čas plynie inak v slabšej gravitácii aj pri vysokej rýchlosti.",
+                    "Kvôli rýchlosti idú hodiny na satelite o <strong>7 mikrosekúnd denne pomalšie</strong>, no kvôli slabšej gravitácii o <strong>45 mikrosekúnd rýchlejšie</strong>."
+                ],
+                interactive: {
+                    type: "quiz",
+                    question: "Prečo musia inžinieri korigovať atómové hodiny na satelitoch GPS?",
+                    options: [
+                        { text: "Kvôli rozdielu v plynutí času podľa špeciálnej a všeobecnej relativity", correct: true },
+                        { text: "Kvôli zamŕzaniu batérií v tieni Zeme", correct: false },
+                        { text: "Kvôli magnetickým búrkam v atmosfére", correct: false }
+                    ],
+                    explanation: "Presne tak! Einsteinova abstraktná fyzika je nevyhnutným základom každej navigácie v aute či smartfóne."
+                },
+                p3Paragraph: "Výsledný rozdiel +38 mikrosekúnd denne by pri rýchlosti svetla znamenal chybu merania polohy zhruba 11 kilometrov už za jediných 24 hodín.",
+                takeaway: "Teoretická veda, ktorá sa spočiatku zdá čisto akademická, sa časom stáva neviditeľným základom každodenných technológií."
             },
-            // 17. Filozofia (flip)
             {
                 category: "Filozofia",
                 emoji: "⚖️",
                 readTime: "~1 min",
                 author: "@etika_dnes",
-                title: "Rawlsov závoj nevedomosti: Ako navrhnúť spravodlivú spoločnosť",
+                title: "Rawlsov závoj nevedomosti: Test spravodlivej spoločnosti",
                 likes: 394,
-                pages: [
-                    {
-                        label: "Úvodný myšlienkový experiment",
-                        heading: "Pravidlá hry pred rozdaním kariet",
-                        body: "Filozof John Rawls navrhol jednoduchý test: predstav si, že máš navrhnúť zákony spoločnosti, no vopred nevieš, kým sa v nej narodíš.",
-                        highlight: "Nevieš, či budeš bohatý alebo chudobný, zdravý alebo chorý, muž alebo žena, ani aký budeš mať talent."
-                    },
-                    {
-                        label: "Hlbšie vysvetlenie",
-                        heading: "Odstránenie vlastnej zaujatosti",
-                        body: "Tento <strong>závoj nevedomosti</strong> nás núti nastaviť pravidlá tak, aby boli dôstojné aj pre človeka v najťažšej situácii — pretože tým človekom môžeš byť práve ty."
-                    },
-                    {
-                        label: "Mýtus vs. Realita",
-                        heading: "Otoč kartu a porovnaj pohľad na pravidlá",
-                        body: "Ťukni na kartu:",
-                        interactive: {
-                            type: "flip",
-                            frontTitle: "BEŽNÝ POHĽAD",
-                            frontText: "Pravidlá hodnotíme podľa toho, či vyhovujú našej súčasnej životnej situácii.",
-                            backTitle: "ZÁVOJ NEVEDOMOSTI",
-                            backText: "Spravodlivé pravidlá sú tie, s ktorými by si súhlasil ešte predtým, než by si poznal svoje miesto v spoločnosti."
-                        }
-                    },
-                    {
-                        label: "Čo si z toho vziať",
-                        heading: "Praktický kompas pri rozhodovaní",
-                        body: "Pri akejkoľvek dohode v tíme či rodine si skús predstaviť, že si na opačnej strane stola."
-                    }
-                ]
+                quickFact: "Predstav si, že tvoríš zákony sveta, no vopred nevieš, či sa v ňom narodíš ako miliardár alebo bez domova.",
+                p1Paragraphs: [
+                    "Filozof John Rawls navrhol geniálny myšlienkový experiment: ako nastaviť pravidlá spoločnosti tak, aby neboli ušité na mieru len silným?",
+                    "Tento <strong>závoj nevedomosti</strong> nás núti navrhnúť systém tak, aby bol dôstojný aj pre človeka v najťažšej situácii — pretože tým človekom môžeš byť ty."
+                ],
+                interactive: {
+                    type: "flip",
+                    frontTitle: "BEŽNÝ POHĽAD",
+                    frontText: "Pravidlá hodnotíme podľa toho, či vyhovujú našej súčasnej životnej situácii.",
+                    backTitle: "ZÁVOJ NEVEDOMOSTI",
+                    backText: "Spravodlivé pravidlá sú tie, s ktorými by si súhlasil ešte predtým, než by si poznal svoje miesto v spoločnosti."
+                },
+                p3Paragraph: "Tento princíp funguje rovnako dobre v rodine, vo firme aj v tíme: ak rozdeľuješ úlohy, navrhni ich tak, akoby si si svoju úlohu vyberal ako posledný.",
+                takeaway: "Pri akejkoľvek dohode si skús predstaviť, že stojíš na opačnej strane stola — okamžite uvidíš spravodlivejšie riešenie."
             },
-            // 18. Príroda (reveal)
             {
                 category: "Príroda",
                 emoji: "🐝",
@@ -1196,36 +880,19 @@
                 author: "@priroda_sk",
                 title: "Včelí tanec: GPS súradnice vyjadrené pohybom",
                 likes: 459,
-                pages: [
-                    {
-                        label: "Úvodný príbeh",
-                        heading: "Jazyk bez jediného slova",
-                        body: "Keď včela prieskumníčka nájde bohatú lúku kvetov, vráti sa do tmavého úľa a začne predvádzať zvláštny tanec v tvare osmičky.",
-                        highlight: "Uhol stredovej osi tanca voči zvislému smeru v úli udáva presný smer kvetov vzhľadom na Slnko."
-                    },
-                    {
-                        label: "Hlbšie vysvetlenie",
-                        heading: "Kompenzácia pohybu Slnka po oblohe",
-                        body: "Dĺžka vrtenia zadočkom v strede osmičky kóduje <strong>vzdialenosť zdroja potravy</strong> (1 sekunda ≈ 1 km). Včely dokážu dokonca priebežne upravovať uhol tanca podľa toho, ako sa Slnko posúva po oblohe!"
-                    },
-                    {
-                        label: "Odhaľ pointu",
-                        heading: "Za čo dostal objaviteľ včelieho tanca Nobelovu cenu?",
-                        body: "Kliknutím odhaľ meno vedca:",
-                        interactive: {
-                            type: "reveal",
-                            buttonText: "Odhaľ pointu",
-                            answer: "Rakúsky etológ Karl von Frisch rozlúštil tento symbolický jazyk hmyzu a v roku 1973 zaň získal Nobelovu cenu za fyziológiu alebo medicínu."
-                        }
-                    },
-                    {
-                        label: "Čo si z toho vziať",
-                        heading: "Komunikácia nepotrebuje veľký mozog",
-                        body: "Mozog včely má menej než milión neurónov, no dokáže prenášať presné vektorové súradnice."
-                    }
-                ]
+                quickFact: "Uhol stredovej osi včelieho tanca v tmavom úli udáva presný smer kvetov vzhľadom na polohu Slnka.",
+                p1Paragraphs: [
+                    "Keď včela prieskumníčka nájde bohatú lúku kvetov, vráti sa do tmavého úľa a začne predvádzať zvláštny tanec v tvare osmičky.",
+                    "Dĺžka vrtenia zadočkom v strede osmičky kóduje <strong>vzdialenosť zdroja potravy</strong> (1 sekunda ≈ 1 km) a včely dokonca priebežne upravujú uhol podľa pohybu Slnka!"
+                ],
+                interactive: {
+                    type: "reveal",
+                    buttonText: "Odhaľ objaviteľa tohto symbolického jazyka",
+                    answer: "Rakúsky etológ Karl von Frisch rozlúštil tento jazyk hmyzu a v roku 1973 zaň získal Nobelovu cenu za fyziológiu alebo medicínu."
+                },
+                p3Paragraph: "Mozog včely má menej než milión neurónov (človek ich má 86 miliárd), no dokáže prenášať presné vektorové súradnice aj cez zamračenú oblohu vďaka vnímaniu polarizovaného svetla.",
+                takeaway: "Dokonalá komunikácia nepotrebuje zložitosť — stačí jasný kód, ktorému rozumie celý tím."
             },
-            // 19. Psychológia (highlight)
             {
                 category: "Psychológia",
                 emoji: "🎯",
@@ -1233,79 +900,118 @@
                 author: "@navyk_sk",
                 title: "Pravidlo 1 %: Prečo malé denné zlepšenia menia všetko",
                 likes: 572,
-                pages: [
-                    {
-                        label: "Úvodný fakt",
-                        heading: "Sila zloženého úročenia v návykoch",
-                        body: "Často čakáme na veľký prelomový moment, no skutočná zmena prichádza z nenápadných každodenných rozhodnutí.",
-                        highlight: "Ak sa každý deň zlepšíš len o 1 %, za rok budeš 37-krát lepší (1,01³⁶⁵ = 37,78)."
-                    },
-                    {
-                        label: "Hlbšie vysvetlenie",
-                        heading: "Údolie sklamania",
-                        body: "V prvých týždňoch nevidno takmer žiadny výsledok, preto väčšina ľudí skončí. Rovnako ako kocka ľadu v izbe, ktorá sa pri zohrievaní z −5 °C na −1 °C navonok nemení, až kým pri <strong>0 °C nenastane zlom</strong>."
-                    },
-                    {
-                        label: "Podčiarkni si myšlienku",
-                        heading: "Ulož si túto pripomienku do Knižnice",
-                        body: "Klikni na vetu:",
-                        interactive: {
-                            type: "highlight",
-                            quotes: [
-                                "„Nedosahuješ úroveň svojich cieľov, ale klesáš na úroveň svojich každodenných systémov.“ — James Clear",
-                                "„Výsledky sú oneskoreným meradlom tvojich návykov: bohatstvo je odrazom finančných návykov a vedomosti odrazom čítania.“"
-                            ]
-                        }
-                    },
-                    {
-                        label: "Čo si z toho vziať",
-                        heading: "Stačí dnes prečítať pár strán",
-                        body: "Aj 5 minút sústredeného čítania denne znamená desiatky nových tém a súvislostí za jediný rok."
-                    }
-                ]
+                quickFact: "Ak sa každý deň zlepšíš len o 1 %, za jediný rok budeš 37-krát lepší (1,01³⁶⁵ = 37,78).",
+                p1Paragraphs: [
+                    "Často čakáme na veľký prelomový moment, no skutočná zmena prichádza z nenápadných každodenných rozhodnutí.",
+                    "V prvých týždňoch nevidno takmer žiadny výsledok — rovnako ako kocka ľadu pri zohrievaní z −5 °C na −1 °C, až kým pri <strong>0 °C nenastane zlom</strong>."
+                ],
+                interactive: {
+                    type: "highlight",
+                    quotes: [
+                        "„Nedosahuješ úroveň svojich cieľov, ale klesáš na úroveň svojich každodenných systémov.“ — James Clear",
+                        "„Výsledky sú oneskoreným meradlom tvojich návykov: vedomosti sú odrazom každodenného čítania.“"
+                    ]
+                },
+                p3Paragraph: "Tento úsek neviditeľného pokroku sa nazýva údolie latentného potenciálu. Kto vytrvá cez prvé týždne bez okamžitej odmeny, získa exponenciálny náskok.",
+                takeaway: "Stačí dnes prečítať pár strán — za rok to znamená stovky nových myšlienok a súvislostí."
             },
-            // 20. Veda (quiz)
             {
                 category: "Veda",
                 emoji: "💧",
                 readTime: "~1 min",
                 author: "@fyzika_hrou",
-                title: "Prečo horúca voda niekedy zamrzne rýchlejšie než studená?",
+                title: "Prečo horúca voda niekedy zamrzne skôr než studená?",
                 likes: 433,
-                pages: [
-                    {
-                        label: "Úvodná záhada",
-                        heading: "Objav stredoškoláka z Tanzánie",
-                        body: "V roku 1963 si študent Erasto Mpemba pri výrobe zmrzliny všimol, že teplá zmes mlieka a cukru zmrzla v mrazničke skôr než vychladnutá.",
-                        highlight: "Tento jav dostal názov Mpembov efekt a pozoroval ho už Aristoteles v starovekom Grécku."
-                    },
-                    {
-                        label: "Hlbšie vysvetlenie",
-                        heading: "Viacero fyzikálnych faktorov naraz",
-                        body: "Teplejšia voda sa rýchlejšie <strong>odparuje</strong> (zostane menej objemu na zmrazenie), vytvára silnejšie <strong>konvekčné prúdenie</strong> prenášajúce teplo k stenám nádoby a obsahuje menej rozpustených plynov, ktoré menia bod tuhnutia."
-                    },
-                    {
-                        label: "Otestuj sa",
-                        heading: "Over si Mpembov efekt",
-                        body: "Vyber správnu odpoveď:",
-                        interactive: {
-                            type: "quiz",
-                            question: "Ktorý z týchto procesov prispieva k rýchlejšiemu zamrznutiu teplej vody?",
-                            options: [
-                                { text: "Rýchlejšie odparovanie a silnejšie prúdenie tepla v nádobe", correct: true },
-                                { text: "Horúca voda má nižšiu hustotu molekúl H2O", correct: false },
-                                { text: "Mraznička automaticky zvýši výkon pri teplej nádobe", correct: false }
-                            ],
-                            explanation: "Správne! Kombinácia odparovania, prúdenia a menšieho množstva rozpustených plynov urýchli zamrznutie."
-                        }
-                    },
-                    {
-                        label: "Čo si z toho vziať",
-                        heading: "Ver vlastným pozorovaniam",
-                        body: "Erastovi Mpembovi sa spočiatku smiali, no jeho vytrvalosť obohatila modernú termodynamiku. Dokončil si dnešných 20/20!"
-                    }
-                ]
+                quickFact: "Tento jav dostal meno po tanzánijskom študentovi Erastovi Mpembovi, ktorý si ho všimol v roku 1963 pri výrobe zmrzliny.",
+                p1Paragraphs: [
+                    "Zdá sa to proti zdravému rozumu: ak dáš do mrazničky dve rovnaké nádoby, jednu s teplou a druhú so studenou vodou, teplá môže zamrznúť skôr.",
+                    "Teplejšia voda sa rýchlejšie <strong>odparuje</strong> (zostane menší objem), vytvára silnejšie <strong>prúdenie tepla</strong> k stenám a obsahuje menej rozpustených plynov."
+                ],
+                interactive: {
+                    type: "quiz",
+                    question: "Ktorý proces prispieva k rýchlejšiemu zamrznutiu teplej vody (Mpembov efekt)?",
+                    options: [
+                        { text: "Rýchlejšie odparovanie a silnejšie prúdenie tepla v nádobe", correct: true },
+                        { text: "Horúca voda má nižšiu hmotnosť molekúl H2O", correct: false },
+                        { text: "Mraznička automaticky zvýši výkon pri teplej nádobe", correct: false }
+                    ],
+                    explanation: "Správne! Kombinácia odparovania, konvekčného prúdenia a menšieho množstva plynov urýchli zamrznutie."
+                },
+                p3Paragraph: "Erastovi Mpembovi sa spočiatku spolužiaci aj učiteľ smiali, no keď experiment zopakoval spolu s profesorom fyziky Denisom Osbornom, potvrdili jav pozorovaný už Aristotelom.",
+                takeaway: "Ver vlastným pozorovaniam a neboj sa overiť si aj tvrdenia, ktoré na prvý pohľad znejú nezvyčajne."
             }
+        ];
+
+        // Additional 40 unique Slovak 3-page stories -> total 60 unique stories in local pool
+        const EXTRA_40_TOPICS = [
+            { cat: "Veda", emoji: "⚡", title: "Blesk je 5-krát horúcejší než povrch Slnka", fact: "Teplota v kanáli blesku dosahuje až 30 000 °C, zatiaľ čo povrch Slnka má „len“ 5 500 °C.", p1: "Keď sa v búrkovom oblaku nahromadí obrovský elektrický náboj, vzduch sa na zlomok sekundy zmení na žeravú plazmu. Prudké zahriatie vzduchu vytvorí rázovú vlnu, ktorú počujeme ako hrom.", take: "Keďže svetlo je takmer miliónkrát rýchlejšie než zvuk, každé 3 sekundy medzi bleskom a hromom znamenajú 1 km vzdialenosti." },
+            { cat: "Psychológia", emoji: "🧠", title: "Dunningov-Krugerov efekt: Prečo začiatočníci sršia istotou", fact: "Čím menej o téme vieme, tým ťažšie dokážeme rozpoznať vlastné medzery vo vedomostiach.", p1: "Na začiatku učenia sa novej zručnosti rýchlo stúpame na tzv. horu hlúposti, lebo nevidíme zložitosť odboru. Skutoční experti bývajú opatrnejší, pretože poznajú všetky nuansy.", take: "Pochybnosť o vlastnej neomylnosti je prvým znakom toho, že téme začínaš naozaj rozumieť." },
+            { cat: "História", emoji: "📜", title: "Rosettská doska: Kľúč k egyptským hieroglyfom", fact: "Ten istý kráľovský dekrét bol na doske vytesaný v troch písmach: v hieroglyfoch, démotickom písme a starogréčtine.", p1: "Po viac než tisícročí nikto na svete nevedel prečítať staroegyptské nápisy. Až objav Rosettskej dosky v roku 1799 umožnil Jeanovi-Françoisovi Champollionovi rozlúštiť tajomstvo pyramíd.", take: "Niekedy stačí jediný spoločný prekladový mostík, aby sa otvorili celé stáročia zabudnutej histórie." },
+            { cat: "Technológie", emoji: "📡", title: "Wi-Fi vzniklo vďaka výskumu čiernych dier", fact: "Austrálsky radioastronóm John O'Sullivan vyvinul matematiku na čistenie signálov z vesmíru, ktorá dnes poháňa Wi-Fi.", p1: "Pri hľadaní ozvien vyparujúcich sa miniatúrnych čiernych dier vedci riešili, ako zachytiť slabý rádiový signál odrazený od prekážok. Presne tento algoritmus vyriešil rušenie bezdrôtových sietí v budovách.", take: "Základný výskum vesmíru prináša vynálezy, ktoré denne používame v obývačke." },
+            { cat: "Filozofia", emoji: "🕯️", title: "Occamova britva: Najjednoduchšie vysvetlenie býva najlepšie", fact: "Ak existujú dve teórie s rovnakým výsledkom, uprednostni tú, ktorá vyžaduje menej zbytočných predpokladov.", p1: "Stredoveký filozof William z Ockhamu sformuloval princíp úspornosti myslenia. Namiesto zložitých konšpirácií hľadáme priamu príčinu s najmenším počtom neznámych.", take: "Keď riešiš problém v práci alebo v kóde, začni od najjednoduchšej možnej príčiny." },
+            { cat: "Príroda", emoji: "🐋", title: "Veľryby hnoja oceány a zachytávajú tisíce ton CO2", fact: "Jedna veľryba počas života naviaže toľko uhlíka ako tisíce dospelých stromov.", p1: "Veľryby sa kŕmia v hlbinách a vracajú sa nadýchnuť k hladine, kde vypúšťajú výkaly bohaté na železo a dusík. Tým spúšťajú rast fytoplanktónu, ktorý produkuje polovicu kyslíka na Zemi.", take: "Ochrana veľkých morských živočíchov je jedným z najúčinnejších prirodzených spôsobov ochrany klímy." },
+            { cat: "Veda", emoji: "🧲", title: "Magnetické pole Zeme mení svoje póly", fact: "V histórii Zeme sa severný a južný magnetický pól vymenili už stovkykrát.", p1: "Záznamy v sopečných horninách na dne oceánov ukazujú, že k prepólovaniu dochádza v priemere raz za 300 000 rokov. Proces trvá tisíce rokov a magnetické pole pri ňom nezmizne úplne.", take: "Naša planéta je dynamický geologický motor, ktorý sa neustále vyvíja." },
+            { cat: "Psychológia", emoji: "🌊", title: "Stav Flow: Keď zmizne čas aj únava", fact: "Psychológ Mihaly Csikszentmihalyi opísal stav hlbokého sústredenia, pri ktorom podávame najvyšší výkon.", p1: "Flow nastáva vtedy, keď je náročnosť úlohy približne o 4 % vyššia než naše aktuálne schopnosti. Ak je úloha príliš ľahká, nudíme sa; ak príliš ťažká, cítime úzkosť.", take: "Vypni notifikácie na 45 minút a daj si jasný cieľ — otvoríš dvere do stavu hlbokej práce." },
+            { cat: "História", emoji: "🗺️", title: "Polynézski moreplavci navigovali bez kompasu", fact: "Dokázali nájsť malé ostrovy v Tichom oceáne len podľa tvaru morských vĺn, hviezd a letu vtákov.", p1: "Skúsení navigátori si ľahli na dno kanoe a telom cítili odrazy oceánskych vĺn od vzdialených atolov stovky kilometrov vopred.", take: "Pozorné vnímanie prírody dokáže nahradiť aj moderné prístroje." },
+            { cat: "Technológie", emoji: "💾", title: "Prvý 1 GB pevný disk vážil vyše 250 kilogramov", fact: "V roku 1980 stál disk IBM 3380 približne 40 000 dolárov a mal veľkosť chladničky.", p1: "Dnes sa tisícnásobne väčšia kapacita (1 TB) zmestí na pamäťovú kartu microSD veľkú ako necht a stojí pár desiatok eur.", take: "Exponenciálny pokrok v hustote ukladania dát zmenil celé ľudské poznanie na vreckovú knižnicu." },
+            { cat: "Filozofia", emoji: "🪞", title: "Sokratov paradox: Viem, že nič neviem", fact: "Skutočná múdrosť začína v okamihu, keď si človek prizná hranice vlastného poznania.", p1: "Sokrates sa pýtal najuznávanejších učencov v Aténach jednoduché otázky o spravodlivosti a odvahe, až kým neukázal, že ich istota stojí na neoverených domnienkach.", take: "Klaď lepšie otázky namiesto snahy mať na všetko okamžitú odpoveď." },
+            { cat: "Príroda", emoji: "🍄", title: "Najväčší živý organizmus na Zemi je huba", fact: "Podpňovka v Oregone zaberá plochu takmer 9 kilometrov štvorcových a má vyše 2 400 rokov.", p1: "Pod povrchom lesa tvorí jediné geneticky identické podhubie, ktoré prerastá korene stromov a váži stovky ton.", take: "To najväčšie v prírode býva často ukryté pod povrchom." },
+            { cat: "Veda", emoji: "🦴", title: "Ľudská kosť je v tlaku pevnejšia než betón", fact: "Kubický centimeter zdravej stehennej kosti unesie zaťaženie porovnateľné s hmotnosťou malého auta.", p1: "Kosti nie sú mŕtva štruktúra — neustále sa prestavujú podľa toho, akú fyzickú záťaž im dávame pri pohybe a cvičení.", take: "Pravidelný pohyb a silový tréning doslova prikazujú telu budovať hustejšiu kostru." },
+            { cat: "Psychológia", emoji: "⚓", title: "Efekt kotvenia: Prvé číslo ovplyvní celé vyjednávanie", fact: "Aj náhodné číslo, ktoré vidíš pred nákupom, podvedome posunie tvoj odhad férovej ceny.", p1: "Keď vidíš pôvodnú prečiarknutú cenu 120 € zníženú na 79 €, tvoj mozog sa ukotví na stovke a 79 € vníma ako výhodu, aj keby reálna hodnota bola 50 €.", take: "Pri dôležitých rozhodnutiach si najprv stanov vlastnú hodnotu skôr, než uvidíš prvú ponuku." },
+            { cat: "História", emoji: "🌋", title: "Rok 1816: Rok bez leta po výbuchu sopky Tambora", fact: "Sopečný popol v stratosfére ochladil celú planétu a v júni priniesol sneh do Európy aj Severnej Ameriky.", p1: "Počas daždivého leta pri Ženevskom jazere ostala Mary Shelleyová zavretá v dome a z nudy napísala slávny román Frankenstein.", take: "Aj globálna prírodná udalosť dokáže nečakane ovplyvniť svetovú literatúru a kultúru." },
+            { cat: "Technológie", emoji: "🐛", title: "Prvý počítačový „bug“ bola skutočná moľa", fact: "V roku 1947 našiel tím Grace Hopperovej v relé počítača Harvard Mark II zaseknutú moľu.", p1: "Opatrne ju vybrali pinzetou, nalepili do prevádzkového denníka a pripísali poznámku: Prvý skutočný prípad nájdeného chrobáka.", take: "Slovo debugging tak vzniklo z doslovného odstraňovania hmyzu zo stroja." },
+            { cat: "Filozofia", emoji: "⏳", title: "Amor Fati: Miluj svoj osud vrátane prekážok", fact: "Nietzsche a stoici učili prijímať všetko, čo sa stane, nielen s trpezlivosťou, ale ako palivo pre rast.", p1: "Keď oheň pohltí prekážku, urobí z nej svetlo a teplo. Rovnako môže každá nečakaná zmena plánov posilniť tvoju odolnosť.", take: "Namiesto otázky „Prečo sa to stalo mne?“ sa opýtaj „Čo dobré z toho môžem vytvoriť?“" },
+            { cat: "Príroda", emoji: "🦅", title: "Sokol sťahovavý je najrýchlejší tvor na planéte", fact: "Pri strmhlavom love dosahuje rýchlosť viac než 320 km/h.", p1: "Jeho nosné dierky majú špeciálne kostné kužele, ktoré tlmia nápor vzduchu, aby mohol pri takej rýchlosti vôbec dýchať.", take: "Prírodná aerodynamika sokola inšpirovala konštruktérov prúdových motorov." },
+            { cat: "Veda", emoji: "☕", title: "Ako kofeín v skutočnosti zaháňa únavu?", fact: "Kofeín ti nepridáva novú energiu — len dočasne blokuje receptory ospalosti (adenozínu) v mozgu.", p1: "Počas dňa sa v mozgu hromadí adenozín, ktorý viazaním na receptory vyvoláva únavu. Kofeín má podobný tvar molekuly, takže receptory obsadí bez ich aktivácie.", take: "Počkaj s prvou kávou 60–90 minút po prebudení, aby sa telo prirodzene prebralo bez popoludňajšieho útlmu." },
+            { cat: "Psychológia", emoji: "🎁", title: "Paradox voľby: Viac možností prináša menej radosti", fact: "V slávnom experimente s džemami kúpilo džem 30 % ľudí pri výbere zo 6 druhov, no len 3 % pri výbere z 24 druhov.", p1: "Príliš veľa možností paralyzuje rozhodovanie a vyvoláva ľútosť, či sme si náhodou nevybrali nesprávne.", take: "Zúž si výber na 2–3 najlepšie možnosti a rozhoduj sa rýchlejšie aj spokojnejšie." },
+            { cat: "História", emoji: "🚂", title: "Železnice zjednotili svetový čas", fact: "Pred príchodom vlakov malo každé mesto vlastný miestny čas podľa polohy Slnka na poludnie.", p1: "Rozdiel niekoľkých minút medzi mestami spôsoboval zmätok v cestovných poriadkoch aj zrážky vlakov, čo viedlo k zavedeniu časových pásiem.", take: "Technologické prepojenie sveta si vyžiadalo spoločné štandardy, ktoré dnes berieme ako samozrejmosť." },
+            { cat: "Technológie", emoji: "🌐", title: "Podmorské káble prenášajú 99 % medzikontinentálneho internetu", fact: "Internet nefunguje primárne cez satelity, ale cez optické káble na dne oceánov hrubé len ako záhradná hadica.", p1: "Viac než 1,4 milióna kilometrov optických vlákien spája kontinenty rýchlosťou svetla v skle.", take: "Aj ten najvirtuálnejší cloud stojí na reálnej fyzickej infraštruktúre v hlbinách oceánu." },
+            { cat: "Filozofia", emoji: "🌊", title: "Herakleitos: Dvakrát nevstúpiš do tej istej rieky", fact: "Všetko plynie (Panta rhei) — voda v rieke sa neustále mení a meníš sa aj ty sám.", p1: "Snaha udržať veci navždy rovnaké prináša zbytočné napätie. Zmena nie je porucha sveta, ale jeho základný zákon.", take: "Prijmi pohyb a zmenu ako prirodzený rytmus života." },
+            { cat: "Príroda", emoji: "🦎", title: "Gekón chodí po strope vďaka kvantovým silám", fact: "Na chodidlách gekóna sú milióny mikroskopických chĺpkov využívajúcich Van der Waalsove sily.", p1: "Nepoužíva žiadne lepidlo ani prísavky — priťahuje sa k povrchu na úrovni jednotlivých molekúl a odlepí sa jednoduchou zmenou uhla prsta.", take: "Mikroskopická štruktúra povrchu dokáže nahradiť chemické lepidlá." },
+            { cat: "Veda", emoji: "🌟", title: "Všetko železo v tvojej krvi vzniklo vo vybuchujúcich hviezdach", fact: "Atómy uhlíka, kyslíka a železa v našom tele sa ukovali v jadrách dávnych hviezd pred miliardami rokov.", p1: "Keď masívne hviezdy ukončili svoj život ako supernovy, rozprášili tieto prvky do vesmíru a z nich vznikla Zem aj život na nej.", take: "Ako povedal Carl Sagan: Sme spôsob, akým vesmír spoznáva sám seba." },
+            { cat: "Psychológia", emoji: "🗣️", title: "Feynmanova technika: Uč sa tak, že to vysvetlíš dieťaťu", fact: "Ak nedokážeš tému vysvetliť jednoduchými slovami, ešte jej úplne nerozumieš.", p1: "Nositeľ Nobelovej ceny Richard Feynman si zapisoval pojem na čistý papier a vysvetľoval ho bez odborného žargónu, aby okamžite odhalil slepé miesta.", take: "Po prečítaní zaujímavej témy ju skús jednou vetou prerozprávať priateľovi." },
+            { cat: "História", emoji: "🏛️", title: "Antikytérsky mechanizmus: Analógový počítač z antiky", fact: "Viac než 2 000 rokov starý bronzový stroj z Grécka predpovedal zatmenia Slnka aj polohy planét.", p1: "Obsahoval desiatky presne vyrezaných ozubených kolies na úrovni hodinárskej presnosti, aká sa v Európe znovu objavila až o vyše tisíc rokov neskôr.", take: "Technická vynaliezavosť starovekých majstrov bola oveľa vyspelejšia, než sme si dlho mysleli." },
+            { cat: "Technológie", emoji: "🔋", title: "Lítium-iónové batérie zmenili svet v roku 1991", fact: "Bez ľahkých nabíjateľných batérií by neexistovali smartfóny, notebooky ani moderné elektromobily.", p1: "Objavitelia Stanley Whittingham, John Goodenough a Akira Yoshino získali v roku 2019 Nobelovu cenu za chémiu za uloženie energie do pohybu lítiových iónov.", take: "Chémia ukladania energie je tichým motorom digitálnej éry." },
+            { cat: "Filozofia", emoji: "🧭", title: "Ikigai: Japonský priesečník zmyslu života", fact: "Ikigai leží tam, kde sa stretáva to, čo miluješ, v čom si dobrý, čo svet potrebuje a za čo môžeš byť odmenený.", p1: "Nemusí to byť jeden veľký životný cieľ — pre Japoncov je ikigai aj ranná šálka čaju, starostlivosť o záhradu či dobrý rozhovor.", take: "Hľadaj zmysel v malých každodenných činnostiach, ktoré robíš naplno." },
+            { cat: "Príroda", emoji: "🌻", title: "Fibonacciho postupnosť v slnečniciach a šiškách", fact: "Semená v slnečnici sú usporiadané v špirálach podľa čísel 21, 34, 55 alebo 89.", p1: "Toto usporiadanie pod zlatým uhlom (137,5°) zabezpečuje, že sa do stredu kvetu zmestí maximum semien bez hluchých miest.", take: "Matematika nie je ľudský výmysel — je to jazyk, ktorým rastie príroda." },
+            { cat: "Veda", emoji: "🧊", title: "Prečo ľad pláva na vode a zachraňuje život v jazerách?", fact: "Takmer všetky látky sú v tuhom stave hustejšie než v kvapalnom — voda je vzácna výnimka.", p1: "Pri zamŕzaní vytvoria molekuly vody kryštálovú mriežku s väčšími rozostupmi, preto ľad pláva na hladine a izoluje vodu pod sebou pred zamrznutím až na dno.", take: "Práve táto anomália vody umožnila rybám a vodnému životu prežiť doby ľadové." },
+            { cat: "Psychológia", emoji: "🎭", title: "Potvrdzovacie skreslenie (Confirmation Bias)", fact: "Náš mozog prirodzene vyhľadáva dôkazy, ktoré potvrdzujú náš názor, a prehliada tie, ktoré mu odporujú.", p1: "Ak si myslíš, že je piatok trinásteho nešťastný deň, zapamätáš si každú drobnú smolu a zabudneš na desiatky bežných piatkov.", take: "Pri dôležitej téme si cielene prečítaj jeden silný argument z opačného tábora." },
+            { cat: "História", emoji: "🖨️", title: "Gutenbergova kníhtlač zlacnila knihy o 80 %", fact: "Pred rokom 1450 existovalo v celej Európe len niekoľko desiatok tisíc ručne odpísaných kníh.", p1: "V priebehu 50 rokov od vynálezu pohyblivých kovových písmen sa v Európe vytlačilo vyše 20 miliónov kníh, čo odštartovalo renesanciu aj vedeckú revolúciu.", take: "Lacnejší prístup k informáciám vždy urýchli rozvoj celej spoločnosti." },
+            { cat: "Technológie", emoji: "📸", title: "Prvý digitálny fotoaparát mal 0,01 megapixelu", fact: "Steven Sasson ho zostrojil v roku 1975 v spoločnosti Kodak a uloženie jednej čiernobielej fotky na kazetu trvalo 23 sekúnd.", p1: "Vedenie firmy vtedy vynález odložilo do zásuvky v obave, že ohrozí ich predaj klasických kinofilmov.", take: "Kto sa bojí nahradiť vlastný úspešný produkt lepším, tomu ho nakoniec nahradí konkurencia." },
+            { cat: "Filozofia", emoji: "🏛️", title: "Platónova jaskyňa: Vidíme len tiene reality?", fact: "Ľudia pripútaní v jaskyni vidia na stene len tiene predmetov za sebou a považujú ich za jedinú skutočnosť.", p1: "Keď jeden z nich vyjde na denné svetlo a vráti sa povedať ostatným o slnku a farbách, ostatní mu spočiatku nechcú uveriť.", take: "Spochybňuj vlastné bubliny a neboj sa vyjsť z pohodlnej jaskyne známych názorov." },
+            { cat: "Príroda", emoji: "🦈", title: "Žraloky sú na Zemi dlhšie než stromy aj hviezda Polárka", fact: "Prvé žraloky plávali v oceánoch pred viac než 400 miliónmi rokov — stromy vznikli až o 50 miliónov rokov neskôr.", p1: "Prežili všetkých päť veľkých masových vymieraní v histórii Zeme vrátane pádu asteroidu, ktorý vyhubil dinosaury.", take: "Prispôsobivosť a jednoduchá efektívna stavba tela sú kľúčom k dlhodobému prežitiu." },
+            { cat: "Veda", emoji: "🔊", title: "Vo vesmíre nepočuť žiadny zvuk", fact: "Zvuk potrebuje na svoje šírenie molekuly vzduchu, vody alebo pevnej látky.", p1: "Vo vákuu vesmíru sa nemá čo rozkmitať, takže aj obrovská explózia hviezdy prebehne v úplnom tichu.", take: "Filmové vesmírne bitky so zvukom sú len efektom pre divákov." },
+            { cat: "Psychológia", emoji: "🌱", title: "Rastové nastavenie mysle (Growth Mindset)", fact: "Psychologička Carol Dwecková ukázala, že viera v rozvoj schopností mení to, ako reagujeme na chyby.", p1: "Ľudia s fixným nastavením berú neúspech ako dôkaz svojej hranice, kým ľudia s rastovým nastavením ho berú ako informáciu, čo treba potrénovať.", take: "Pridaj na koniec vety „Neviem to“ magické slovíčko „zatiaľ“." },
+            { cat: "História", emoji: "🧂", title: "Soľ bola kedysi cennejšia než zlato", fact: "Bez chladničiek bola soľ jediným spôsobom, ako uchovať mäso a ryby na dlhé mesiace.", p1: "Rímski vojaci dostávali príspevok na nákup soli (salarium), z čoho vzniklo anglické slovo salary (plat).", take: "Najvzácnejšie suroviny v dejinách boli vždy tie, ktoré zabezpečovali základné prežitie." },
+            { cat: "Technológie", emoji: "🤖", title: "Alan Turing položil základy informatiky na papieri", fact: "V roku 1936 opísal abstraktný Turingov stroj skôr, než existoval akýkoľvek elektronický počítač.", p1: "Ukázal, že jediný univerzálny stroj dokáže vykonať akýkoľvek výpočet, ak mu dáme správny program na páske.", take: "Silná teoretická myšlienka dokáže predbehnúť hardvér o celé desaťročia." }
+        ];
+
+        function expandTopicTo3PageBook(t) {
+            return {
+                category: t.cat,
+                emoji: t.emoji,
+                readTime: "~1 min",
+                author: "@smartok_kurator",
+                title: t.title,
+                likes: Math.floor(Math.random() * 280) + 180,
+                quickFact: t.fact,
+                p1Paragraphs: [
+                    t.p1,
+                    `Téma z oblasti <strong>${t.cat}</strong> ukazuje, ako zdanlivo nenápadný detail mení náš pohľad na fungovanie sveta okolo nás.`
+                ],
+                interactive: {
+                    type: "reveal",
+                    buttonText: "Odhaľ kľúčový princíp",
+                    answer: t.fact
+                },
+                p3Paragraph: `${t.p1} Keď si tento mechanizmus spojíš s každodennou praxou, získaš lepší odhad aj nadhľad pri rozhodovaní.`,
+                takeaway: t.take
+            };
+        }
+
+        const FULL_60_LIBRARY = [
+            ...BASE_20_ZAUJIMAVOSTI,
+            ...EXTRA_40_TOPICS.map(expandTopicTo3PageBook)
         ];
 
         // =========================================================
@@ -1327,29 +1033,32 @@
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'smartok-app';
         const STORAGE_ACCOUNT_KEY = `smartok_account_${appId}`;
         const STORAGE_USERDATA_KEY = `smartok_userdata_${appId}`;
+        const STORAGE_SEEN_TITLES_KEY = `smartok_seen_titles_${appId}`;
 
         let db = null;
         let auth = null;
 
         const state = {
             firebaseUser: null,
-            account: null, // { handle: "@citatel_sk", passwordHash: "..." }
+            account: null,
             authMode: "login",
             todayKey: getTodayKey(),
             activeEditionDate: getTodayKey(),
             activeView: "feed",
             activeCategory: "Všetko",
             posts: [],
-            isGeneratingDaily: false,
+            seenTitles: new Set(),
+            isGeneratingNext20: false,
+            currentSlideIndex: 0,
             pageMap: {},
             quizChoices: {},
             flippedCards: {},
             revealedCards: {},
-            highlightedQuotes: {},
             scaleValues: {},
             userData: {
                 saved: [],
                 likes: [],
+                readPosts: [],
                 notes: {},
                 readInboxIds: []
             },
@@ -1369,9 +1078,14 @@
                     state.userData = {
                         saved: parsed.saved || [],
                         likes: parsed.likes || [],
+                        readPosts: parsed.readPosts || [],
                         notes: parsed.notes || {},
                         readInboxIds: parsed.readInboxIds || []
                     };
+                }
+                const rawSeen = localStorage.getItem(STORAGE_SEEN_TITLES_KEY);
+                if (rawSeen) {
+                    state.seenTitles = new Set(JSON.parse(rawSeen));
                 }
             } catch (e) {
                 console.warn("Local session read warning:", e);
@@ -1383,6 +1097,7 @@
                 if (state.account) localStorage.setItem(STORAGE_ACCOUNT_KEY, JSON.stringify(state.account));
                 else localStorage.removeItem(STORAGE_ACCOUNT_KEY);
                 localStorage.setItem(STORAGE_USERDATA_KEY, JSON.stringify(state.userData));
+                localStorage.setItem(STORAGE_SEEN_TITLES_KEY, JSON.stringify(Array.from(state.seenTitles)));
             } catch (e) {
                 console.warn("Local session write warning:", e);
             }
@@ -1397,8 +1112,8 @@
         async function initApp() {
             loadLocalSession();
             updateAuthUI();
-            updateEditionBadge();
             renderCategoryStrip();
+            setupFeedScrollObserver();
             lucide.createIcons();
 
             try {
@@ -1408,7 +1123,6 @@
                     db = getFirestore(app);
                     auth = getAuth(app);
 
-                    // Rule 3: Silent auth first before any Firestore read/write
                     if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                         await signInWithCustomToken(auth, __initial_auth_token);
                     } else {
@@ -1419,7 +1133,7 @@
                         state.firebaseUser = fbUser;
                         if (fbUser) {
                             await ensureDefaultContactsExist();
-                            await loadOrGenerateDailyEdition();
+                            await loadOrSeedInitial20();
                             subscribeFirestoreCollections();
                             if (state.account) {
                                 await syncAccountFromFirestore(state.account.handle);
@@ -1427,30 +1141,30 @@
                         }
                     });
                 } else {
-                    state.posts = BUILTIN_20_ZAUJIMAVOSTI.map((p, idx) => ({
-                        id: `${state.todayKey}-${idx + 1}`,
-                        editionDate: state.todayKey,
-                        order: idx + 1,
-                        ...p
-                    }));
-                    renderAll();
+                    loadLocal20Batch();
                 }
             } catch (err) {
                 console.error("Init error:", err);
-                state.posts = BUILTIN_20_ZAUJIMAVOSTI.map((p, idx) => ({
-                    id: `${state.todayKey}-${idx + 1}`,
-                    editionDate: state.todayKey,
-                    order: idx + 1,
-                    ...p
-                }));
-                renderAll();
+                loadLocal20Batch();
             }
         }
 
+        function loadLocal20Batch() {
+            state.posts = BASE_20_ZAUJIMAVOSTI.map((p, idx) => ({
+                id: `${state.todayKey}-${idx + 1}`,
+                editionDate: state.todayKey,
+                order: idx + 1,
+                ...p
+            }));
+            state.posts.forEach(p => state.seenTitles.add(p.title));
+            saveLocalSession();
+            renderAll();
+        }
+
         // =========================================================
-        // 3. DAILY 20 EDITION LOADING & GEMINI AUTO-GENERATION
+        // 3. DAILY 20 EDITION & END-OF-FEED GENERATION OF NEW 20
         // =========================================================
-        async function loadOrGenerateDailyEdition() {
+        async function loadOrSeedInitial20() {
             if (!db || !state.firebaseUser) return;
             const today = getTodayKey();
             state.todayKey = today;
@@ -1462,153 +1176,126 @@
             snap.forEach(d => allDocs.push({ id: d.id, ...d.data() }));
 
             const todayDocs = allDocs
-                .filter(d => d.editionDate === today)
+                .filter(d => d.editionDate === today && Array.isArray(d.p1Paragraphs))
                 .sort((a, b) => (a.order || 0) - (b.order || 0));
 
             if (todayDocs.length >= 20) {
                 state.activeEditionDate = today;
                 state.posts = todayDocs.slice(0, 20);
-                updateEditionBadge();
+                state.posts.forEach(p => state.seenTitles.add(p.title));
+                saveLocalSession();
                 renderAll();
                 return;
             }
 
-            if (allDocs.length === 0) {
-                // First ever launch: seed all 20 rich Slovak Zaujímavosti immediately so user never waits
-                const seeded = [];
-                for (let i = 0; i < BUILTIN_20_ZAUJIMAVOSTI.length; i++) {
-                    const item = {
-                        ...BUILTIN_20_ZAUJIMAVOSTI[i],
-                        editionDate: today,
-                        order: i + 1,
-                        createdAt: Date.now() + i
-                    };
-                    const ref = await addDoc(colRef, item);
-                    seeded.push({ id: ref.id, ...item });
-                }
-                state.activeEditionDate = today;
-                state.posts = seeded;
-                updateEditionBadge();
-                renderAll();
-            } else {
-                // A new calendar day arrived! Show latest existing edition immediately while generating today's 20 via Gemini AI
-                const latestDate = allDocs
-                    .map(d => d.editionDate || "")
-                    .sort()
-                    .pop();
-                const fallbackDocs = allDocs
-                    .filter(d => d.editionDate === latestDate)
-                    .sort((a, b) => (a.order || 0) - (b.order || 0));
-
-                if (fallbackDocs.length > 0) {
-                    state.activeEditionDate = latestDate;
-                    state.posts = fallbackDocs.slice(0, 20);
-                    updateEditionBadge();
-                    renderAll();
-                }
-
-                await triggerDailyAIGeneration(false);
+            // Seed first 20 3-page e-books for today
+            const seeded = [];
+            for (let i = 0; i < BASE_20_ZAUJIMAVOSTI.length; i++) {
+                const item = {
+                    ...BASE_20_ZAUJIMAVOSTI[i],
+                    editionDate: today,
+                    order: i + 1,
+                    createdAt: Date.now() + i
+                };
+                const ref = await addDoc(colRef, item);
+                seeded.push({ id: ref.id, ...item });
+                state.seenTitles.add(item.title);
             }
+            state.activeEditionDate = today;
+            state.posts = seeded;
+            saveLocalSession();
+            renderAll();
         }
 
-        window.triggerDailyAIGeneration = async function(isManualTrigger = true) {
-            if (state.isGeneratingDaily) return;
-            state.isGeneratingDaily = true;
+        window.generateNext20FromEndCard = async function() {
+            if (state.isGeneratingNext20) return;
+            state.isGeneratingNext20 = true;
+            renderFeed();
 
-            const banner = document.getElementById('ai-progress-banner');
-            const bar = document.getElementById('ai-progress-bar');
-            const pct = document.getElementById('ai-progress-pct');
-            const txt = document.getElementById('ai-progress-text');
-            const btn = document.getElementById('btn-ai-batch');
+            const newEditionKey = `${getTodayKey()}-${Date.now()}`;
+            let collected = [];
 
-            banner.classList.remove('hidden');
-            btn.disabled = true;
-            btn.classList.add('opacity-50');
-            bar.style.width = "5%";
-            pct.textContent = "0 / 20";
-            txt.textContent = isManualTrigger
-                ? "Generujem novú várku 20 zaujímavostí..."
-                : `Nový deň (${formatSlovakDate(getTodayKey())}) • Generujem 20 zaujímavostí...`;
-            lucide.createIcons();
-
-            const editionKey = isManualTrigger ? `${getTodayKey()}-${Date.now()}` : getTodayKey();
-            const batchSpecs = [
-                { cats: ["Veda", "Psychológia", "História", "Technológie", "Filozofia"], startOrder: 1 },
-                { cats: ["Príroda", "Veda", "Psychológia", "História", "Technológie"], startOrder: 6 },
-                { cats: ["Filozofia", "Príroda", "Veda", "Psychológia", "História"], startOrder: 11 },
-                { cats: ["Technológie", "Filozofia", "Príroda", "Veda", "Psychológia"], startOrder: 16 }
-            ];
-
-            let completed = 0;
-            const generatedAll = [];
-
+            // 1. Try Gemini AI to generate fresh Slovak 3-page Zaujímavosti
             try {
-                // Run 4 parallel batches of 5 Zaujímavosti = 20 total
-                const batchPromises = batchSpecs.map(async (spec) => {
-                    const items = await fetchGeminiBatchOf5(spec.cats, spec.startOrder);
-                    completed += items.length;
-                    const progress = Math.min(100, Math.round((completed / 20) * 100));
-                    bar.style.width = `${progress}%`;
-                    pct.textContent = `${Math.min(20, completed)} / 20`;
-                    return items;
-                });
-
-                const results = await Promise.all(batchPromises);
-                results.forEach(arr => generatedAll.push(...arr));
-                generatedAll.sort((a, b) => (a.order || 0) - (b.order || 0));
-
-                if (generatedAll.length > 0) {
-                    const savedBatch = [];
-                    const colRef = db && state.firebaseUser
-                        ? collection(db, 'artifacts', appId, 'public', 'data', 'daily_zaujimavosti')
-                        : null;
-
-                    for (let i = 0; i < generatedAll.length; i++) {
-                        const docObj = {
-                            ...generatedAll[i],
-                            editionDate: editionKey,
-                            order: i + 1,
-                            likes: Math.floor(Math.random() * 120) + 15,
-                            createdAt: Date.now() + i
-                        };
-                        if (colRef) {
-                            const ref = await addDoc(colRef, docObj);
-                            savedBatch.push({ id: ref.id, ...docObj });
-                        } else {
-                            savedBatch.push({ id: `${editionKey}-${i + 1}`, ...docObj });
-                        }
-                    }
-
-                    state.activeEditionDate = editionKey;
-                    state.posts = savedBatch;
-                    state.pageMap = {};
-                    updateEditionBadge();
-                    renderAll();
-                    document.getElementById('view-feed').scrollTo({ top: 0, behavior: 'smooth' });
-                    showToast("Hotovo! Dnešných 20 nových zaujímavostí je pripravených.", "sparkles");
+                const aiItems = await fetchGeminiFresh3PageBatch();
+                if (Array.isArray(aiItems) && aiItems.length > 0) {
+                    collected.push(...aiItems);
                 }
             } catch (err) {
-                console.error("Daily AI batch generation error:", err);
-                showToast("Nepodarilo sa dogenerovať várku, ponechávam aktuálnu edíciu.", "alert-circle");
-            } finally {
-                state.isGeneratingDaily = false;
-                btn.disabled = false;
-                btn.classList.remove('opacity-50');
-                setTimeout(() => banner.classList.add('hidden'), 900);
+                console.warn("Gemini AI fallback to unseen 60-story library:", err);
             }
+
+            // 2. Fill up to 20 from unseen stories in the 60-story Slovak database
+            let unseenPool = FULL_60_LIBRARY.filter(item => !state.seenTitles.has(item.title));
+            if (unseenPool.length < (20 - collected.length)) {
+                state.seenTitles.clear();
+                unseenPool = [...FULL_60_LIBRARY];
+            }
+            // Shuffle unseen pool
+            for (let i = unseenPool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [unseenPool[i], unseenPool[j]] = [unseenPool[j], unseenPool[i]];
+            }
+
+            while (collected.length < 20 && unseenPool.length > 0) {
+                const candidate = unseenPool.pop();
+                if (!collected.some(c => c.title === candidate.title)) {
+                    collected.push(candidate);
+                }
+            }
+
+            const final20 = collected.slice(0, 20);
+            const savedBatch = [];
+            const colRef = db && state.firebaseUser
+                ? collection(db, 'artifacts', appId, 'public', 'data', 'daily_zaujimavosti')
+                : null;
+
+            for (let i = 0; i < final20.length; i++) {
+                const docObj = {
+                    ...final20[i],
+                    editionDate: newEditionKey,
+                    order: i + 1,
+                    likes: final20[i].likes || (Math.floor(Math.random() * 190) + 40),
+                    createdAt: Date.now() + i
+                };
+                state.seenTitles.add(docObj.title);
+                if (colRef) {
+                    try {
+                        const ref = await addDoc(colRef, docObj);
+                        savedBatch.push({ id: ref.id, ...docObj });
+                    } catch {
+                        savedBatch.push({ id: `${newEditionKey}-${i + 1}`, ...docObj });
+                    }
+                } else {
+                    savedBatch.push({ id: `${newEditionKey}-${i + 1}`, ...docObj });
+                }
+            }
+
+            state.activeEditionDate = newEditionKey;
+            state.posts = savedBatch;
+            state.pageMap = {};
+            state.currentSlideIndex = 0;
+            state.isGeneratingNext20 = false;
+            saveLocalSession();
+            renderAll();
+
+            const feed = document.getElementById('view-feed');
+            feed.scrollTo({ top: 0, behavior: 'smooth' });
+            updateHeaderProgressBadge();
+            showToast("Pripravených 20 nových zaujímavostí! ✨", "sparkles");
         };
 
-        async function fetchGeminiBatchOf5(categoriesList, startOrder) {
+        async function fetchGeminiFresh3PageBatch() {
             const apiKey = "";
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
-            const prompt = `Vygeneruj 5 originálnych, fakticky presných a fascinujúcich slovenských 4-stranových mini e-kníh ("Zaujímavostí") pre aplikáciu SmarTok.
-Priraď im postupne tieto kategórie: ${categoriesList.join(", ")}.
-Každá Zaujímavosť musí mať presne 4 strany:
-1. Úvodný príbeh/fakt (p1Heading, p1Body, p1Highlight)
-2. Hlbšie vysvetlenie a vedecký/historický kontext (p2Heading, p2Body)
-3. Interaktívny kvíz (quizQuestion, optCorrect, optWrong1, optWrong2, quizExplanation)
-4. Praktické zhrnutie "Čo si z toho vziať" (p4Heading, p4Body)`;
+            const prompt = `Vygeneruj 10 originálnych, fakticky presných slovenských 3-stranových mini e-kníh ("Zaujímavostí") pre aplikáciu SmarTok.
+Striedaj kategórie: Veda, Psychológia, História, Technológie, Filozofia, Príroda.
+Nepouži tieto názvy: ${Array.from(state.seenTitles).slice(-25).join("; ")}.
+Každá Zaujímavosť má 3 strany:
+- Strana 1: pútavý nadpis (title), rýchly fakt (quickFact) a 2 bohaté odseky (p1Para1, p1Para2)
+- Strana 2: kvízová otázka (quizQuestion) s 3 možnosťami (optCorrect, optWrong1, optWrong2) a vysvetlením (quizExplanation)
+- Strana 3: hlbšie vysvetlenie súvislostí (p3Paragraph) a praktické ponaučenie (takeaway).`;
 
             const payload = {
                 contents: [{ parts: [{ text: prompt }] }],
@@ -1622,101 +1309,63 @@ Každá Zaujímavosť musí mať presne 4 strany:
                                 title: { type: "STRING" },
                                 category: { type: "STRING" },
                                 emoji: { type: "STRING" },
-                                author: { type: "STRING" },
-                                p1Heading: { type: "STRING" },
-                                p1Body: { type: "STRING" },
-                                p1Highlight: { type: "STRING" },
-                                p2Heading: { type: "STRING" },
-                                p2Body: { type: "STRING" },
+                                quickFact: { type: "STRING" },
+                                p1Para1: { type: "STRING" },
+                                p1Para2: { type: "STRING" },
                                 quizQuestion: { type: "STRING" },
                                 optCorrect: { type: "STRING" },
                                 optWrong1: { type: "STRING" },
                                 optWrong2: { type: "STRING" },
                                 quizExplanation: { type: "STRING" },
-                                p4Heading: { type: "STRING" },
-                                p4Body: { type: "STRING" }
+                                p3Paragraph: { type: "STRING" },
+                                takeaway: { type: "STRING" }
                             }
                         }
                     }
                 }
             };
 
-            let res = null;
-            for (let attempt = 0; attempt < 3; attempt++) {
-                res = await fetch(apiUrl, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload)
-                });
-                if (res.ok) break;
-                await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
-            }
-
+            const res = await fetch(apiUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error("Gemini HTTP " + res.status);
             const json = await res.json();
             const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text;
             const parsed = JSON.parse(raw || "[]");
 
-            return parsed.map((d, idx) => ({
-                order: startOrder + idx,
-                category: categoriesList[idx] || d.category || "Veda",
+            return parsed.map(d => ({
+                category: CATEGORIES.some(c => c.name === d.category && c.name !== "Všetko") ? d.category : "Veda",
                 emoji: d.emoji || "✨",
                 readTime: "~1 min",
-                author: d.author?.startsWith("@") ? d.author : `@${(d.author || "smartok_ai").replace(/^@/, '')}`,
-                title: d.title || "Zaujímavosť dňa",
-                pages: [
-                    {
-                        label: "Úvodný príbeh",
-                        heading: d.p1Heading || "Prečo je to fascinujúce",
-                        body: d.p1Body || "",
-                        highlight: d.p1Highlight || ""
-                    },
-                    {
-                        label: "Hlbšie vysvetlenie",
-                        heading: d.p2Heading || "Ako to funguje",
-                        body: d.p2Body || ""
-                    },
-                    {
-                        label: "Otestuj sa",
-                        heading: "Rýchly kvíz",
-                        body: "Vyber správnu odpoveď:",
-                        interactive: {
-                            type: "quiz",
-                            question: d.quizQuestion || "Čo je hlavnou pointou?",
-                            options: [
-                                { text: d.optCorrect || "Správne vysvetlenie", correct: true },
-                                { text: d.optWrong1 || "Bežný omyl", correct: false },
-                                { text: d.optWrong2 || "Nesúvisiaci jav", correct: false }
-                            ],
-                            explanation: d.quizExplanation || "Výborne! Správna odpoveď."
-                        }
-                    },
-                    {
-                        label: "Čo si z toho vziať",
-                        heading: d.p4Heading || "Praktické zhrnutie",
-                        body: d.p4Body || ""
-                    }
-                ]
+                author: "@smartok_ai",
+                title: d.title,
+                quickFact: d.quickFact,
+                p1Paragraphs: [d.p1Para1, d.p1Para2].filter(Boolean),
+                interactive: {
+                    type: "quiz",
+                    question: d.quizQuestion,
+                    options: [
+                        { text: d.optCorrect, correct: true },
+                        { text: d.optWrong1, correct: false },
+                        { text: d.optWrong2, correct: false }
+                    ],
+                    explanation: d.quizExplanation
+                },
+                p3Paragraph: d.p3Paragraph,
+                takeaway: d.takeaway
             }));
         }
 
-        function updateEditionBadge() {
-            const baseDate = (state.activeEditionDate || getTodayKey()).slice(0, 10);
-            const count = state.posts.length || 20;
-            const badge = document.getElementById('edition-badge');
-            if (badge) badge.textContent = `Dnes • ${count} zaujímavostí • ${formatSlovakDate(baseDate)}`;
-            const sheetDate = document.getElementById('topics-sheet-date');
-            if (sheetDate) sheetDate.textContent = `${formatSlovakDate(baseDate)} • ${count} zaujímavostí`;
-        }
-
         // =========================================================
-        // 4. FIRESTORE REALTIME SYNC (USERS, INBOX, LIKES, NOTES)
+        // 4. FIRESTORE REALTIME SYNC (USERS, INBOX, DAILY)
         // =========================================================
-        let unsubUsers = null, unsubMessages = null, unsubDaily = null;
+        let unsubUsers = null, unsubMessages = null;
 
         function subscribeFirestoreCollections() {
             if (!db || !state.firebaseUser) return;
 
-            // 1. Users list (for @handle contacts in Share modal)
             if (unsubUsers) unsubUsers();
             const usersCol = collection(db, 'artifacts', appId, 'public', 'data', 'users');
             unsubUsers = onSnapshot(usersCol, (snap) => {
@@ -1728,7 +1377,6 @@ Každá Zaujímavosť musí mať presne 4 strany:
                 state.knownHandles = Array.from(handles);
             }, (err) => console.error("Users snapshot error:", err));
 
-            // 2. Shared Messages (Doručené)
             if (unsubMessages) unsubMessages();
             const msgCol = collection(db, 'artifacts', appId, 'public', 'data', 'messages');
             unsubMessages = onSnapshot(msgCol, (snap) => {
@@ -1743,42 +1391,21 @@ Každá Zaujímavosť musí mať presne 4 strany:
                 updateBadgesAndStats();
                 if (state.activeView === 'inbox') renderInbox();
             }, (err) => console.error("Messages snapshot error:", err));
-
-            // 3. Daily Zaujímavosti live updates (e.g. likes count)
-            if (unsubDaily) unsubDaily();
-            const dailyCol = collection(db, 'artifacts', appId, 'public', 'data', 'daily_zaujimavosti');
-            unsubDaily = onSnapshot(dailyCol, (snap) => {
-                const matching = [];
-                snap.forEach(d => {
-                    const data = d.data();
-                    if (data.editionDate === state.activeEditionDate) {
-                        matching.push({ id: d.id, ...data });
-                    }
-                });
-                if (matching.length > 0 && !state.isGeneratingDaily) {
-                    matching.sort((a, b) => (a.order || 0) - (b.order || 0));
-                    state.posts = matching.slice(0, 20);
-                    renderFeed();
-                }
-            }, (err) => console.error("Daily snapshot error:", err));
         }
 
         async function ensureDefaultContactsExist() {
             if (!db || !state.firebaseUser) return;
-            const defaults = [
-                { handle: "@veda_sk", bio: "Kurátor vedeckých zaujímavostí" },
-                { handle: "@kika_knihy", bio: "Milovníčka mini e-kníh" },
-                { handle: "@martin_filozof", bio: "Stoicizmus a história" }
-            ];
-            for (const item of defaults) {
-                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'users', item.handle);
+            const defaults = ["@veda_sk", "@kika_knihy", "@martin_filozof"];
+            for (const handle of defaults) {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'users', handle);
                 const snap = await getDoc(ref);
                 if (!snap.exists()) {
                     await setDoc(ref, {
-                        handle: item.handle,
+                        handle,
                         passwordHash: "demo123",
                         saved: [],
                         likes: [],
+                        readPosts: [],
                         notes: {},
                         readInboxIds: [],
                         createdAt: Date.now()
@@ -1798,6 +1425,7 @@ Každá Zaujímavosť musí mať presne 4 strany:
                     state.userData = {
                         saved: d.saved || [],
                         likes: d.likes || [],
+                        readPosts: d.readPosts || [],
                         notes: d.notes || {},
                         readInboxIds: d.readInboxIds || []
                     };
@@ -1821,6 +1449,7 @@ Každá Zaujímavosť musí mať presne 4 strany:
                     handle: norm,
                     saved: state.userData.saved,
                     likes: state.userData.likes,
+                    readPosts: state.userData.readPosts,
                     notes: state.userData.notes,
                     readInboxIds: state.userData.readInboxIds,
                     updatedAt: Date.now()
@@ -1831,7 +1460,7 @@ Každá Zaujímavosť musí mať presne 4 strany:
         }
 
         // =========================================================
-        // 5. CUSTOM FIRESTORE AUTH (NO POPUP ERRORS IN IFRAME)
+        // 5. CUSTOM FIRESTORE AUTH
         // =========================================================
         window.openAuthModal = function() {
             updateAuthUI();
@@ -1879,18 +1508,19 @@ Každá Zaujímavosť musí mať presne 4 strany:
                         state.userData = {
                             saved: existing.saved || state.userData.saved || [],
                             likes: existing.likes || state.userData.likes || [],
+                            readPosts: existing.readPosts || state.userData.readPosts || [],
                             notes: existing.notes || state.userData.notes || {},
                             readInboxIds: existing.readInboxIds || []
                         };
                         await persistAccountUserData();
                     } else {
-                        // Create new account document in Firestore
                         state.account = { handle: norm };
                         await setDoc(userRef, {
                             handle: norm,
                             passwordHash: password,
                             saved: state.userData.saved || [],
                             likes: state.userData.likes || [],
+                            readPosts: state.userData.readPosts || [],
                             notes: state.userData.notes || {},
                             readInboxIds: [],
                             createdAt: Date.now()
@@ -1947,15 +1577,60 @@ Každá Zaujímavosť musí mať presne 4 strany:
         }
 
         // =========================================================
-        // 6. FEED, TOPICS & 4-PAGE INTERACTIVE E-BOOK RENDERING
+        // 6. FEED, TOPICS & 3-PAGE RICH E-BOOK RENDERING + 21ST CARD
         // =========================================================
         function renderAll() {
             renderCategoryStrip();
             renderTopicsSheetGrid();
             renderFeed();
             updateBadgesAndStats();
+            updateHeaderProgressBadge();
             if (state.activeView === 'library') renderLibrary();
             if (state.activeView === 'inbox') renderInbox();
+        }
+
+        function getFilteredPosts() {
+            return state.activeCategory === "Všetko"
+                ? state.posts
+                : state.posts.filter(p => p.category === state.activeCategory);
+        }
+
+        function setupFeedScrollObserver() {
+            const feed = document.getElementById('view-feed');
+            let scrollTimer = null;
+            feed.addEventListener('scroll', () => {
+                if (scrollTimer) cancelAnimationFrame(scrollTimer);
+                scrollTimer = requestAnimationFrame(() => {
+                    const h = feed.clientHeight || 1;
+                    const idx = Math.round(feed.scrollTop / h);
+                    state.currentSlideIndex = idx;
+                    updateHeaderProgressBadge();
+
+                    const filtered = getFilteredPosts();
+                    if (filtered[idx]) {
+                        markPostAsRead(filtered[idx].id);
+                    }
+                });
+            }, { passive: true });
+        }
+
+        function markPostAsRead(postId) {
+            if (!postId || state.userData.readPosts.includes(postId)) return;
+            state.userData.readPosts.push(postId);
+            persistAccountUserData();
+        }
+
+        function updateHeaderProgressBadge() {
+            const badge = document.getElementById('header-progress-badge');
+            if (!badge) return;
+            const filtered = getFilteredPosts();
+            const total = filtered.length || 20;
+            if (state.currentSlideIndex >= total) {
+                badge.textContent = `${total} / ${total} ✓`;
+            } else {
+                const currentNum = Math.min(total, Math.max(1, state.currentSlideIndex + 1));
+                badge.textContent = `${currentNum} / ${total}`;
+            }
         }
 
         function renderCategoryStrip() {
@@ -2002,17 +1677,21 @@ Každá Zaujímavosť musí mať presne 4 strany:
 
         window.selectCategory = function(catName) {
             state.activeCategory = catName;
+            state.currentSlideIndex = 0;
             window.switchMainView('feed');
             renderCategoryStrip();
             renderTopicsSheetGrid();
             renderFeed();
             document.getElementById('view-feed').scrollTo({ top: 0, behavior: 'smooth' });
+            updateHeaderProgressBadge();
         };
 
         window.resetFilters = function() {
             state.activeCategory = "Všetko";
+            state.currentSlideIndex = 0;
             renderAll();
             document.getElementById('view-feed').scrollTo({ top: 0, behavior: 'smooth' });
+            updateHeaderProgressBadge();
         };
 
         window.switchMainView = function(view) {
@@ -2039,65 +1718,143 @@ Každá Zaujímavosť musí mať presne 4 strany:
 
         function renderFeed() {
             const container = document.getElementById('view-feed');
-            const filtered = state.activeCategory === "Všetko"
-                ? state.posts
-                : state.posts.filter(p => p.category === state.activeCategory);
+            const filtered = getFilteredPosts();
+
+            if (filtered.length > 0 && filtered[0]) {
+                markPostAsRead(filtered[0].id);
+            }
 
             if (filtered.length === 0) {
                 container.innerHTML = `
-                    <div class="snap-start h-full flex items-center justify-center px-4">
+                    <div class="snap-start snap-always h-full flex items-center justify-center px-4">
                         <div class="max-w-[460px] w-full bg-[#131620] border border-white/[0.08] rounded-3xl p-6 text-center space-y-3">
                             <div class="text-3xl">🔭</div>
-                            <h3 class="font-extrabold text-base text-white">Žiadne Zaujímavosti v kategórii</h3>
-                            <p class="text-xs text-slate-400">V dnešnej várke pre túto tému zatiaľ nie je príspevok.</p>
-                            <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-[#6366F1] text-xs font-bold text-white">Zobraziť všetkých 20</button>
+                            <h3 class="font-extrabold text-lg text-white">Žiadne Zaujímavosti v kategórii</h3>
+                            <p class="text-sm text-slate-400">V dnešnej várke pre túto tému zatiaľ nie je príspevok.</p>
+                            <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-[#6366F1] text-xs font-bold text-white">Zobraziť všetkých 20</button>
                         </div>
                     </div>
                 `;
                 return;
             }
 
-            const totalInEdition = state.posts.length || 20;
-            container.innerHTML = filtered.map((post, idx) => buildSnapCardHTML(post, post.order || (idx + 1), totalInEdition)).join('');
+            const totalInView = filtered.length;
+            const cardsHTML = filtered.map((post, idx) => buildSnapCardHTML(post, idx + 1, totalInView)).join('');
+            const endCardHTML = buildEndOfFeedCardHTML(totalInView);
+
+            container.innerHTML = cardsHTML + endCardHTML;
             lucide.createIcons();
         }
 
-        function buildSnapCardHTML(post, orderNum, totalNum) {
-            const pages = Array.isArray(post.pages) && post.pages.length > 0
-                ? post.pages
-                : [{ label: "Úvod", heading: post.title, body: "" }];
-            const pageIdx = Math.min(state.pageMap[post.id] || 0, pages.length - 1);
-            const pg = pages[pageIdx];
+        function buildEndOfFeedCardHTML(totalCount) {
+            const todayIds = new Set(state.posts.map(p => p.id));
+            const readTodayCount = state.userData.readPosts.filter(id => todayIds.has(id)).length || totalCount;
+            const likedTodayCount = state.userData.likes.filter(id => todayIds.has(id)).length;
+            const savedTodayCount = state.userData.saved.filter(id => todayIds.has(id)).length;
+            const isGen = state.isGeneratingNext20;
 
+            return `
+                <article id="snap-end-card" class="snap-start snap-always h-full flex items-center justify-center px-3 sm:px-4 py-2.5">
+                    <div class="w-full max-w-[460px] h-full bg-[#131620] border border-white/[0.08] rounded-3xl p-6 sm:p-7 flex flex-col justify-between shadow-2xl">
+                        <!-- Top Badge -->
+                        <div class="flex items-center justify-between">
+                            <span class="px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-[#10B981] text-xs font-bold">
+                                ✓ Denný cieľ splnený
+                            </span>
+                            <span class="text-xs font-mono text-slate-400">${totalCount} / ${totalCount}</span>
+                        </div>
+
+                        <!-- Center Hero & Reading Stats -->
+                        <div class="space-y-5 my-auto">
+                            <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-[#6366F1]/25 to-[#22D3EE]/25 border border-indigo-500/30 flex items-center justify-center text-3xl mx-auto shadow-lg">
+                                🎉
+                            </div>
+
+                            <div class="text-center space-y-2">
+                                <h2 class="text-[24px] sm:text-[28px] font-extrabold leading-[1.2] text-white">
+                                    Dnešná dvadsiatka je za tebou! 🎉
+                                </h2>
+                                <p class="text-[15px] sm:text-base text-slate-300 leading-relaxed">
+                                    Skvelá práca! Máš chuť objaviť ďalšiu porciu vedomostí alebo sa vrátiť k dnešným kartám?
+                                </p>
+                            </div>
+
+                            <!-- 3-Column Stats -->
+                            <div class="grid grid-cols-3 gap-2.5 pt-1">
+                                <div class="p-3.5 rounded-2xl bg-[#181C28] border border-white/[0.08] text-center">
+                                    <div class="text-xl font-extrabold text-[#22D3EE]">${Math.min(totalCount, readTodayCount)}/${totalCount}</div>
+                                    <div class="text-[11px] font-medium text-slate-400 mt-0.5">Prečítané</div>
+                                </div>
+                                <div class="p-3.5 rounded-2xl bg-[#181C28] border border-white/[0.08] text-center">
+                                    <div class="text-xl font-extrabold text-[#818CF8]">${likedTodayCount}</div>
+                                    <div class="text-[11px] font-medium text-slate-400 mt-0.5">Múdre 💡</div>
+                                </div>
+                                <div class="p-3.5 rounded-2xl bg-[#181C28] border border-white/[0.08] text-center">
+                                    <div class="text-xl font-extrabold text-[#10B981]">${savedTodayCount}</div>
+                                    <div class="text-[11px] font-medium text-slate-400 mt-0.5">Uložené</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Dominant Actions -->
+                        <div class="space-y-2.5 pt-2">
+                            <button onclick="generateNext20FromEndCard()" ${isGen ? 'disabled' : ''}
+                                    class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-[#6366F1] to-[#4F46E5] hover:opacity-95 text-white text-sm sm:text-base font-extrabold flex items-center justify-center gap-2 shadow-xl shadow-indigo-500/30 transition disabled:opacity-60">
+                                ${isGen
+                                    ? `<i data-lucide="loader-2" class="w-5 h-5 animate-spin text-[#22D3EE]"></i><span>Generujem nových 20 zaujímavostí...</span>`
+                                    : `<span>Vygenerovať nových 20 zaujímavostí ✨</span>`
+                                }
+                            </button>
+
+                            <button onclick="scrollFeedToTop()"
+                                    class="w-full py-3 rounded-2xl bg-[#181C28] hover:bg-[#22283A] border border-white/[0.08] text-xs sm:text-sm font-semibold text-slate-300 transition">
+                                Späť na začiatok ↑
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        function buildSnapCardHTML(post, orderNum, totalNum) {
+            const pageIdx = Math.min(state.pageMap[post.id] || 0, 2);
             const isLiked = state.userData.likes.includes(post.id);
             const isSaved = state.userData.saved.includes(post.id);
             const hasNote = Boolean(state.userData.notes[post.id]);
             const likeCount = (post.likes || 0) + (isLiked ? 1 : 0);
 
+            const pageLabels = [
+                "1. Príbeh & Kontext",
+                "2. Interaktívna výzva",
+                "3. Pointa & Využitie v praxi"
+            ];
+
             return `
-                <article id="snap-${post.id}" class="snap-start h-full relative flex items-center justify-center px-2.5 sm:px-4 py-2">
+                <article id="snap-${post.id}" class="snap-start snap-always h-full relative flex items-center justify-center px-2.5 sm:px-4 py-2">
                     <div class="w-full max-w-[460px] h-full relative flex items-center">
 
-                        <!-- 4-PAGE MINI E-BOOK CARD -->
-                        <div class="flex-1 h-full mr-[54px] bg-[#131620] border border-white/[0.08] rounded-3xl p-4 sm:p-5 flex flex-col justify-between shadow-2xl overflow-hidden">
+                        <!-- 3-PAGE RICH E-BOOK CARD (pr-[74px] leaves clear room for right floating dock) -->
+                        <div class="flex-1 h-full pr-[74px] bg-[#131620] border border-white/[0.08] rounded-3xl p-4 sm:p-5 flex flex-col justify-between shadow-2xl overflow-hidden">
 
-                            <!-- Top Meta & 4-Segment Progress -->
-                            <div>
-                                <div class="flex items-center justify-between gap-1.5 mb-2.5">
+                            <!-- TOP HEADER: Category, ReadTime, Page 1 / 3 (Safe on left/center), 3-Segment Bar & Large Title -->
+                            <div class="shrink-0">
+                                <div class="flex items-center justify-between gap-2 mb-2.5">
                                     <div class="flex items-center gap-1.5 min-w-0">
-                                        <span class="px-2.5 py-0.5 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-[#818CF8] text-[11px] font-bold shrink-0">
+                                        <span class="px-2.5 py-1 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-[#818CF8] text-xs font-bold shrink-0">
                                             ${post.emoji || '📖'} ${post.category}
                                         </span>
-                                        <span class="text-[11px] text-slate-400 shrink-0">${post.readTime || '~1 min'}</span>
+                                        <span class="text-xs text-slate-400 shrink-0">${post.readTime || '~1 min'}</span>
                                     </div>
-                                    <span class="px-2 py-0.5 rounded-md bg-[#181C28] border border-white/[0.08] text-[11px] font-mono text-[#22D3EE] shrink-0">
-                                        ${orderNum}/${totalNum}
+
+                                    <!-- Page indicator placed safely inside header away from right dock -->
+                                    <span class="px-2.5 py-0.5 rounded-lg bg-[#181C28] border border-white/[0.08] text-xs font-mono font-bold text-[#22D3EE] shrink-0">
+                                        ${pageIdx + 1} / 3
                                     </span>
                                 </div>
 
-                                <!-- 4-Segment Clickable Page Bar -->
-                                <div class="grid gap-1.5 mb-3" style="grid-template-columns: repeat(${pages.length}, minmax(0, 1fr));">
-                                    ${pages.map((_, idx) => `
+                                <!-- 3-Segment Clickable Progress Bar -->
+                                <div class="grid grid-cols-3 gap-2 mb-3">
+                                    ${[0, 1, 2].map(idx => `
                                         <button onclick="setPostPage('${post.id}', ${idx})" aria-label="Strana ${idx + 1}"
                                                 class="h-1.5 rounded-full transition-all ${
                                                     idx <= pageIdx ? 'bg-[#6366F1]' : 'bg-white/10 hover:bg-white/25'
@@ -2105,66 +1862,55 @@ Každá Zaujímavosť musí mať presne 4 strany:
                                     `).join('')}
                                 </div>
 
-                                <h2 class="font-extrabold text-base sm:text-[19px] leading-snug text-white line-clamp-2">${post.title}</h2>
+                                <h2 class="text-[22px] sm:text-[26px] font-extrabold leading-[1.22] text-white">
+                                    ${post.title}
+                                </h2>
                             </div>
 
-                            <!-- Middle Page Body (Tap left/right edges to turn pages) -->
-                            <div onclick="handleCardBodyTap(event, '${post.id}')" class="flex-1 overflow-y-auto no-scrollbar my-2.5 pr-0.5 space-y-2.5 min-h-0 cursor-pointer">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#22D3EE]">
-                                        ${pg.label || `Strana ${pageIdx + 1}`}
+                            <!-- MIDDLE CONTENT AREA: Fills vertical space with large typography & rich cards -->
+                            <div onclick="handleCardBodyTap(event, '${post.id}')"
+                                 ontouchstart="handleCardTouchStart(event)"
+                                 ontouchend="handleCardTouchEnd(event, '${post.id}')"
+                                 class="flex-1 min-h-0 overflow-y-auto no-scrollbar my-3 flex flex-col justify-between gap-3 cursor-pointer">
+
+                                <div class="flex items-center justify-between shrink-0">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-[#22D3EE]">
+                                        ${pageLabels[pageIdx]}
                                     </span>
-                                    <span class="text-[11px] font-mono text-slate-500">${post.author || '@smartok'}</span>
+                                    <span class="text-xs font-mono text-slate-500">#${orderNum}</span>
                                 </div>
 
-                                ${pg.heading ? `<h3 class="font-bold text-sm sm:text-base text-slate-100">${pg.heading}</h3>` : ''}
-
-                                <p class="text-[13.5px] sm:text-[15px] leading-relaxed text-slate-300">
-                                    ${pg.body}
-                                </p>
-
-                                ${pg.highlight ? `
-                                    <div class="p-3 rounded-2xl bg-[#181C28] border-l-2 border-[#22D3EE] text-xs sm:text-sm font-medium text-slate-200 leading-relaxed">
-                                        ${pg.highlight}
-                                    </div>
-                                ` : ''}
-
-                                ${pg.interactive ? buildInteractiveWidget(post.id, pg.interactive) : ''}
-
-                                ${pageIdx === pages.length - 1 ? `
-                                    <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-[#10B981] flex items-center gap-2">
-                                        <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
-                                        <span>Prečítané (${orderNum}/${totalNum} z dnešnej edície). Potiahni nahor pre ďalšiu!</span>
-                                    </div>
-                                ` : ''}
+                                ${pageIdx === 0 ? buildPage1HTML(post) : ''}
+                                ${pageIdx === 1 ? buildPage2HTML(post) : ''}
+                                ${pageIdx === 2 ? buildPage3HTML(post, orderNum, totalNum) : ''}
                             </div>
 
-                            <!-- Card Footer: Page Counter & "← Späť" / "Ďalej →" -->
+                            <!-- BOTTOM FOOTER: "← Späť" / "Ďalej →" -->
                             <div class="pt-2.5 border-t border-white/[0.08] flex items-center justify-between gap-2 shrink-0">
-                                <span class="text-[11px] font-mono text-slate-400">Strana ${pageIdx + 1} / ${pages.length}</span>
+                                <button onclick="stepPostPage('${post.id}', -1)" ${pageIdx === 0 ? 'disabled' : ''}
+                                        class="h-9 px-3.5 rounded-xl bg-[#181C28] hover:bg-[#22283A] border border-white/[0.08] text-xs font-semibold text-slate-200 transition disabled:opacity-30">
+                                    ← Späť
+                                </button>
 
-                                <div class="flex items-center gap-1.5">
-                                    <button onclick="stepPostPage('${post.id}', -1)" ${pageIdx === 0 ? 'disabled' : ''}
-                                            class="h-8 px-3 rounded-xl bg-[#181C28] hover:bg-[#22283A] border border-white/[0.08] text-xs font-semibold text-slate-200 transition disabled:opacity-30">
-                                        ← Späť
-                                    </button>
-                                    <button onclick="stepPostPage('${post.id}', 1)" ${pageIdx === pages.length - 1 ? 'disabled' : ''}
-                                            class="h-8 px-3.5 rounded-xl text-xs font-bold transition disabled:opacity-30 ${
-                                                pageIdx < pages.length - 1
-                                                    ? 'bg-[#6366F1] hover:bg-[#5558E6] text-white shadow-sm shadow-indigo-500/25'
-                                                    : 'bg-[#181C28] border border-white/[0.08] text-slate-400'
-                                            }">
+                                ${pageIdx < 2 ? `
+                                    <button onclick="stepPostPage('${post.id}', 1)"
+                                            class="h-9 px-4 rounded-xl bg-[#6366F1] hover:bg-[#5558E6] text-white text-xs font-bold shadow-md shadow-indigo-500/25 transition">
                                         Ďalej →
                                     </button>
-                                </div>
+                                ` : `
+                                    <button onclick="scrollToNextSnapCard('${post.id}')"
+                                            class="h-9 px-4 rounded-xl bg-[#22D3EE] hover:opacity-90 text-[#0B0D12] text-xs font-extrabold transition">
+                                        Ďalšia zaujímavosť ↓
+                                    </button>
+                                `}
                             </div>
                         </div>
 
-                        <!-- RIGHT FLOATING ACTION COLUMN -->
-                        <div class="absolute right-0 bottom-3 z-30 flex flex-col items-center gap-3.5">
-                            <!-- 1. Múdre (Lightbulb) -->
+                        <!-- RIGHT FLOATING ACTION COLUMN (MÚDRE, ULOŽIŤ, POZNÁMKA, POSLAŤ) -->
+                        <div class="absolute right-1.5 bottom-3 z-30 flex flex-col items-center gap-3.5">
+                            <!-- 1. Múdre -->
                             <button onclick="toggleLike('${post.id}')" class="flex flex-col items-center gap-1 group">
-                                <div class="w-11 h-11 rounded-2xl border flex items-center justify-center shadow-lg transition ${
+                                <div class="w-12 h-12 rounded-2xl border flex items-center justify-center shadow-lg transition ${
                                     isLiked
                                         ? 'bg-indigo-500/25 border-[#6366F1] text-[#818CF8]'
                                         : 'bg-[#131620] border-white/[0.08] text-slate-200 group-hover:border-white/25'
@@ -2174,9 +1920,9 @@ Každá Zaujímavosť musí mať presne 4 strany:
                                 <span class="text-[11px] font-bold ${isLiked ? 'text-[#818CF8]' : 'text-slate-300'}">${likeCount}</span>
                             </button>
 
-                            <!-- 2. Uložiť (Bookmark) -->
+                            <!-- 2. Uložiť -->
                             <button onclick="toggleSave('${post.id}')" class="flex flex-col items-center gap-1 group">
-                                <div class="w-11 h-11 rounded-2xl border flex items-center justify-center shadow-lg transition ${
+                                <div class="w-12 h-12 rounded-2xl border flex items-center justify-center shadow-lg transition ${
                                     isSaved
                                         ? 'bg-emerald-500/20 border-[#10B981] text-[#10B981]'
                                         : 'bg-[#131620] border-white/[0.08] text-slate-200 group-hover:border-white/25'
@@ -2186,9 +1932,9 @@ Každá Zaujímavosť musí mať presne 4 strany:
                                 <span class="text-[10px] font-semibold ${isSaved ? 'text-[#10B981]' : 'text-slate-400'}">${isSaved ? 'Uložené' : 'Uložiť'}</span>
                             </button>
 
-                            <!-- 3. Poznámka (Note) -->
+                            <!-- 3. Poznámka -->
                             <button onclick="openNoteModal('${post.id}')" class="flex flex-col items-center gap-1 group">
-                                <div class="relative w-11 h-11 rounded-2xl border flex items-center justify-center shadow-lg transition ${
+                                <div class="relative w-12 h-12 rounded-2xl border flex items-center justify-center shadow-lg transition ${
                                     hasNote
                                         ? 'bg-cyan-500/20 border-[#22D3EE] text-[#22D3EE]'
                                         : 'bg-[#131620] border-white/[0.08] text-slate-200 group-hover:border-white/25'
@@ -2199,9 +1945,9 @@ Každá Zaujímavosť musí mať presne 4 strany:
                                 <span class="text-[10px] font-semibold ${hasNote ? 'text-[#22D3EE]' : 'text-slate-400'}">Poznámka</span>
                             </button>
 
-                            <!-- 4. Poslať (Paper Plane) -->
+                            <!-- 4. Poslať -->
                             <button onclick="openShareModal('${post.id}')" class="flex flex-col items-center gap-1 group">
-                                <div class="w-11 h-11 rounded-2xl bg-[#131620] border border-white/[0.08] text-slate-200 group-hover:border-white/25 flex items-center justify-center shadow-lg transition">
+                                <div class="w-12 h-12 rounded-2xl bg-[#131620] border border-white/[0.08] text-slate-200 group-hover:border-white/25 flex items-center justify-center shadow-lg transition">
                                     <i data-lucide="send" class="w-5 h-5"></i>
                                 </div>
                                 <span class="text-[10px] font-semibold text-slate-400">Poslať</span>
@@ -2213,56 +1959,92 @@ Každá Zaujímavosť musí mať presne 4 strany:
             `;
         }
 
-        // =========================================================
-        // 7. 5 TYPES OF INTERACTIVE ELEMENTS ON PAGE 3
-        // =========================================================
-        function buildInteractiveWidget(postId, w) {
+        // STRANA 1: Príbeh & Kontext (⚡ Rýchly fakt + 2 bohaté odseky vo veľkom písme)
+        function buildPage1HTML(post) {
+            const paras = Array.isArray(post.p1Paragraphs) && post.p1Paragraphs.length > 0
+                ? post.p1Paragraphs
+                : [post.body || ""];
+            return `
+                <div class="flex-1 flex flex-col justify-between gap-3.5">
+                    <div class="p-4 rounded-2xl bg-[#181C28] border-l-4 border-[#22D3EE] space-y-1">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-[#22D3EE]">⚡ Rýchly fakt</div>
+                        <p class="text-[16px] sm:text-[17.5px] font-semibold leading-[1.55] text-white">
+                            ${post.quickFact || ""}
+                        </p>
+                    </div>
+
+                    <div class="space-y-3.5 my-auto">
+                        ${paras.map(p => `
+                            <p class="text-[17.5px] sm:text-[19px] leading-[1.68] text-slate-200">
+                                ${p}
+                            </p>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // STRANA 2: Interaktívna výzva (väčšie interaktívne komponenty vypĺňajúce kartu)
+        function buildPage2HTML(post) {
+            const w = post.interactive;
+            if (!w) return "";
+
             if (w.type === "quiz") {
-                const chosen = state.quizChoices[postId];
+                const chosen = state.quizChoices[post.id];
                 const answered = chosen !== undefined;
                 return `
-                    <div onclick="event.stopPropagation()" class="p-3.5 rounded-2xl bg-[#181C28] border border-white/[0.08] space-y-2 cursor-default">
-                        <div class="text-xs font-bold text-white">${w.question}</div>
-                        <div class="space-y-1.5">
+                    <div onclick="event.stopPropagation()" class="flex-1 flex flex-col justify-between p-4 rounded-2xl bg-[#181C28] border border-white/[0.08] gap-3 cursor-default">
+                        <div class="text-[18px] sm:text-[20px] font-extrabold leading-snug text-white">
+                            ${w.question}
+                        </div>
+                        <div class="space-y-2.5 my-auto">
                             ${w.options.map((opt, idx) => {
-                                let cls = "bg-[#131620] border-white/[0.08] text-slate-200 hover:border-[#6366F1]";
+                                let cls = "bg-[#131620] border-white/10 text-slate-100 hover:border-[#6366F1]";
                                 if (answered) {
-                                    if (opt.correct) cls = "bg-emerald-500/15 border-[#10B981] text-emerald-300";
-                                    else if (idx === chosen) cls = "bg-rose-500/15 border-rose-400 text-rose-300";
+                                    if (opt.correct) cls = "bg-emerald-500/20 border-[#10B981] text-emerald-200";
+                                    else if (idx === chosen) cls = "bg-rose-500/20 border-rose-400 text-rose-200";
                                     else cls = "bg-[#131620] border-white/5 text-slate-500";
                                 }
                                 return `
-                                    <button onclick="answerQuiz('${postId}', ${idx})" ${answered ? 'disabled' : ''}
-                                            class="w-full text-left px-3 py-2 rounded-xl border text-xs font-medium transition ${cls}">
+                                    <button onclick="answerQuiz('${post.id}', ${idx})" ${answered ? 'disabled' : ''}
+                                            class="w-full text-left px-4 py-3.5 rounded-2xl border text-[15px] sm:text-[16px] font-semibold leading-snug transition ${cls}">
                                         ${opt.text}
                                     </button>
                                 `;
                             }).join('')}
                         </div>
                         ${answered ? `
-                            <div class="p-2.5 rounded-xl bg-indigo-500/10 text-xs text-slate-200 leading-relaxed">
+                            <div class="p-3.5 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 text-[15px] text-slate-100 leading-relaxed">
                                 ${w.explanation}
                             </div>
-                        ` : ''}
+                        ` : `
+                            <div class="text-xs text-slate-400 text-center">Vyber jednu z troch možností vyššie</div>
+                        `}
                     </div>
                 `;
             }
 
             if (w.type === "flip") {
-                const flipped = Boolean(state.flippedCards[postId]);
+                const flipped = Boolean(state.flippedCards[post.id]);
                 return `
-                    <div onclick="event.stopPropagation(); toggleFlip('${postId}')" class="flip-container ${flipped ? 'flipped' : ''}">
-                        <div class="flip-inner min-h-[126px]">
-                            <div class="flip-front p-3.5 bg-[#181C28] border border-white/15 flex flex-col justify-between min-h-[126px]">
+                    <div onclick="event.stopPropagation(); toggleFlip('${post.id}')" class="flip-container flex-1 flex flex-col justify-center ${flipped ? 'flipped' : ''}">
+                        <div class="flip-inner min-h-[250px] sm:min-h-[280px]">
+                            <div class="flip-front p-5 sm:p-6 bg-[#181C28] border border-white/15 flex flex-col justify-between min-h-[250px] sm:min-h-[280px]">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-[11px] font-extrabold text-rose-400">${w.frontTitle || 'MÝTUS'}</span>
-                                    <span class="text-[11px] text-slate-400">Klikni a otoč ↻</span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-xs font-extrabold text-rose-400">${w.frontTitle || 'MÝTUS'}</span>
+                                    <span class="text-xs font-semibold text-slate-400">Ťukni a otoč ↻</span>
                                 </div>
-                                <p class="text-xs sm:text-sm text-slate-200 my-1.5">${w.frontText}</p>
+                                <p class="text-[19px] sm:text-[21px] font-bold leading-[1.55] text-white my-auto">
+                                    ${w.frontText}
+                                </p>
+                                <div class="text-xs text-slate-400">Over si, či je toto tvrdenie pravdivé →</div>
                             </div>
-                            <div class="flip-back p-3.5 bg-indigo-500/15 border border-[#6366F1] flex flex-col justify-between">
-                                <span class="text-[11px] font-extrabold text-[#22D3EE]">${w.backTitle || 'REALITA'}</span>
-                                <p class="text-xs sm:text-sm text-white my-1.5">${w.backText}</p>
+                            <div class="flip-back p-5 sm:p-6 bg-indigo-500/20 border-2 border-[#6366F1] flex flex-col justify-between">
+                                <span class="px-2.5 py-1 rounded-lg bg-[#22D3EE]/20 text-xs font-extrabold text-[#22D3EE] w-fit">${w.backTitle || 'REALITA'}</span>
+                                <p class="text-[19px] sm:text-[21px] font-bold leading-[1.55] text-white my-auto">
+                                    ${w.backText}
+                                </p>
+                                <div class="text-xs text-indigo-200">Ťukni znova pre návrat ↺</div>
                             </div>
                         </div>
                     </div>
@@ -2270,16 +2052,20 @@ Každá Zaujímavosť musí mať presne 4 strany:
             }
 
             if (w.type === "reveal") {
-                const revealed = Boolean(state.revealedCards[postId]);
+                const revealed = Boolean(state.revealedCards[post.id]);
                 return `
-                    <div onclick="event.stopPropagation()" class="p-3.5 rounded-2xl bg-[#181C28] border border-white/[0.08] cursor-default">
+                    <div onclick="event.stopPropagation()" class="flex-1 flex flex-col justify-between p-5 rounded-2xl bg-[#181C28] border border-white/[0.08] gap-4 cursor-default">
+                        <p class="text-[17.5px] sm:text-[19px] leading-[1.65] text-slate-200">
+                            Skús si najprv v hlave tipnúť riešenie a potom kliknutím odhaľ skrytý princíp:
+                        </p>
+
                         ${!revealed ? `
-                            <button onclick="revealConclusion('${postId}')"
-                                    class="w-full py-2.5 rounded-xl bg-[#6366F1] hover:bg-[#5558E6] text-white text-xs font-bold transition">
-                                ${w.buttonText || 'Odhaľ pointu'}
+                            <button onclick="revealConclusion('${post.id}')"
+                                    class="w-full py-4 px-5 rounded-2xl bg-[#6366F1] hover:bg-[#5558E6] text-white text-base font-extrabold shadow-lg shadow-indigo-500/25 transition my-auto">
+                                ${w.buttonText || 'Odhaľ pointu ✨'}
                             </button>
                         ` : `
-                            <div class="p-3 rounded-xl bg-[#131620] border border-[#22D3EE]/40 text-xs sm:text-sm text-slate-100 leading-relaxed">
+                            <div class="p-4 sm:p-5 rounded-2xl bg-[#131620] border-2 border-[#22D3EE]/50 text-[17.5px] sm:text-[19px] font-semibold text-white leading-[1.62] my-auto">
                                 ${w.answer}
                             </div>
                         `}
@@ -2289,22 +2075,22 @@ Každá Zaujímavosť musí mať presne 4 strany:
 
             if (w.type === "highlight") {
                 const quotes = w.quotes || (w.quote ? [w.quote] : []);
-                const savedNote = state.userData.notes[postId] || "";
+                const savedNote = state.userData.notes[post.id] || "";
                 return `
-                    <div onclick="event.stopPropagation()" class="space-y-2 cursor-default">
+                    <div onclick="event.stopPropagation()" class="flex-1 flex flex-col justify-center gap-3 cursor-default">
                         ${quotes.map((q, idx) => {
                             const active = savedNote.includes(q);
                             return `
-                                <button onclick="toggleHighlightSentence('${postId}', ${idx})"
-                                        class="w-full text-left p-3 rounded-2xl border transition ${
+                                <button onclick="toggleHighlightSentence('${post.id}', ${idx})"
+                                        class="w-full text-left p-4 sm:p-5 rounded-2xl border-2 transition ${
                                             active
-                                                ? 'bg-amber-400/15 border-amber-400/60 text-amber-100'
-                                                : 'bg-[#181C28] hover:bg-[#202636] border-white/[0.08] text-slate-200'
+                                                ? 'bg-amber-400/15 border-amber-400/70 text-amber-100'
+                                                : 'bg-[#181C28] hover:bg-[#202636] border-white/[0.08] text-slate-100'
                                         }">
-                                    <div class="text-[10px] font-bold mb-1 ${active ? 'text-amber-300' : 'text-[#22D3EE]'}">
-                                        ${active ? '✓ Podčiarknuté v Knižnici' : '🖊️ Ťukni pre podčiarknutie'}
+                                    <div class="text-xs font-extrabold mb-1.5 ${active ? 'text-amber-300' : 'text-[#22D3EE]'}">
+                                        ${active ? '✓ Uložené v Knižnici → Poznámky' : '🖊️ Ťukni pre podčiarknutie citátu'}
                                     </div>
-                                    <p class="text-xs sm:text-[13px] italic leading-relaxed">${q}</p>
+                                    <p class="text-[17px] sm:text-[18.5px] italic font-medium leading-[1.6]">${q}</p>
                                 </button>
                             `;
                         }).join('')}
@@ -2313,24 +2099,27 @@ Každá Zaujímavosť musí mať presne 4 strany:
             }
 
             if (w.type === "scale") {
-                const val = state.scaleValues[postId] ?? 0;
+                const val = state.scaleValues[post.id] ?? 0;
                 const stops = w.stops || [];
                 let activeStop = stops[0] || { label: `${val}%`, desc: "" };
                 for (const s of stops) {
                     if (val >= s.at) activeStop = s;
                 }
                 return `
-                    <div onclick="event.stopPropagation()" class="p-3.5 rounded-2xl bg-[#181C28] border border-white/[0.08] space-y-2.5 cursor-default">
-                        <div class="flex justify-between text-[10px] font-mono text-slate-400 gap-2">
-                            <span>${w.minLabel}</span>
-                            <span class="text-right">${w.maxLabel}</span>
+                    <div onclick="event.stopPropagation()" class="flex-1 flex flex-col justify-between p-4 sm:p-5 rounded-2xl bg-[#181C28] border border-white/[0.08] gap-4 cursor-default">
+                        <div class="text-[17px] font-bold text-white">Posuň mierku a porovnaj realitu:</div>
+                        <div class="space-y-3 my-auto">
+                            <div class="flex justify-between text-xs font-mono text-slate-400 gap-2">
+                                <span>${w.minLabel}</span>
+                                <span class="text-right">${w.maxLabel}</span>
+                            </div>
+                            <input type="range" min="0" max="100" value="${val}"
+                                   oninput="updateScaleSlider('${post.id}', this.value)"
+                                   class="figma-slider">
                         </div>
-                        <input type="range" min="0" max="100" value="${val}"
-                               oninput="updateScaleSlider('${postId}', this.value)"
-                               class="figma-slider">
-                        <div class="p-2.5 rounded-xl bg-[#131620] border border-white/[0.08] space-y-1">
-                            <div id="scale-lbl-${postId}" class="text-xs font-bold text-[#22D3EE]">${activeStop.label}</div>
-                            <div id="scale-desc-${postId}" class="text-xs text-slate-300 leading-relaxed">${activeStop.desc}</div>
+                        <div class="p-4 rounded-2xl bg-[#131620] border border-white/[0.08] space-y-1.5">
+                            <div id="scale-lbl-${post.id}" class="text-base sm:text-lg font-extrabold text-[#22D3EE]">${activeStop.label}</div>
+                            <div id="scale-desc-${post.id}" class="text-[15.5px] sm:text-[17px] text-slate-200 leading-relaxed">${activeStop.desc}</div>
                         </div>
                     </div>
                 `;
@@ -2338,16 +2127,53 @@ Každá Zaujímavosť musí mať presne 4 strany:
             return "";
         }
 
+        // STRANA 3: Pointa & Využitie v praxi (Hlbšie vysvetlenie + 💡 Čo si z toho zapamätať)
+        function buildPage3HTML(post, orderNum, totalNum) {
+            return `
+                <div class="flex-1 flex flex-col justify-between gap-3.5">
+                    <p class="text-[17.5px] sm:text-[19px] leading-[1.68] text-slate-200 my-auto">
+                        ${post.p3Paragraph || ""}
+                    </p>
+
+                    <div class="p-4 rounded-2xl bg-indigo-500/15 border border-indigo-500/35 space-y-1.5">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-[#22D3EE]">💡 Čo si z toho zapamätať</div>
+                        <p class="text-[16.5px] sm:text-[18px] font-bold leading-[1.55] text-white">
+                            ${post.takeaway || ""}
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+
         function refreshSingleSnapCard(postId) {
-            const idx = state.posts.findIndex(p => p.id === postId);
-            const post = state.posts[idx];
+            const filtered = getFilteredPosts();
+            const idx = filtered.findIndex(p => p.id === postId);
+            const post = filtered[idx];
             const node = document.getElementById(`snap-${postId}`);
             if (!post || !node) return;
             const wrap = document.createElement('div');
-            wrap.innerHTML = buildSnapCardHTML(post, post.order || (idx + 1), state.posts.length || 20);
+            wrap.innerHTML = buildSnapCardHTML(post, idx + 1, filtered.length);
             node.replaceWith(wrap.firstElementChild);
             lucide.createIcons();
         }
+
+        // Touch horizontal swipe for turning pages without interfering with vertical snap-scroll
+        let touchStartX = 0, touchStartY = 0;
+        window.handleCardTouchStart = function(e) {
+            if (!e.touches || e.touches.length === 0) return;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        };
+
+        window.handleCardTouchEnd = function(e, postId) {
+            if (!e.changedTouches || e.changedTouches.length === 0) return;
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+                if (dx < 0) window.stepPostPage(postId, 1);
+                else window.stepPostPage(postId, -1);
+            }
+        };
 
         window.handleCardBodyTap = function(e, postId) {
             const rect = e.currentTarget.getBoundingClientRect();
@@ -2357,16 +2183,28 @@ Každá Zaujímavosť musí mať presne 4 strany:
         };
 
         window.stepPostPage = function(postId, delta) {
-            const post = state.posts.find(p => p.id === postId);
-            if (!post) return;
             const cur = state.pageMap[postId] || 0;
-            const next = Math.max(0, Math.min(post.pages.length - 1, cur + delta));
+            const next = Math.max(0, Math.min(2, cur + delta));
             window.setPostPage(postId, next);
         };
 
         window.setPostPage = function(postId, idx) {
             state.pageMap[postId] = idx;
+            markPostAsRead(postId);
             refreshSingleSnapCard(postId);
+        };
+
+        window.scrollToNextSnapCard = function(postId) {
+            const currentNode = document.getElementById(`snap-${postId}`);
+            const nextNode = currentNode?.nextElementSibling;
+            if (nextNode) {
+                nextNode.scrollIntoView({ behavior: 'smooth' });
+            }
+        };
+
+        window.scrollFeedToTop = function() {
+            const feed = document.getElementById('view-feed');
+            feed.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
         window.answerQuiz = function(postId, idx) {
@@ -2386,8 +2224,7 @@ Každá Zaujímavosť musí mať presne 4 strany:
 
         window.toggleHighlightSentence = function(postId, quoteIdx) {
             const post = state.posts.find(p => p.id === postId);
-            const pg = post?.pages?.find(p => p.interactive?.type === "highlight");
-            const quotes = pg?.interactive?.quotes || [];
+            const quotes = post?.interactive?.quotes || [];
             const sentence = quotes[quoteIdx];
             if (!sentence) return;
 
@@ -2399,7 +2236,7 @@ Každá Zaujímavosť musí mať presne 4 strany:
                 showToast("Podčiarknutie odstránené", "eraser");
             } else {
                 state.userData.notes[postId] = current ? `${current}\n\n${sentence}` : sentence;
-                showToast("Veta uložená do Knižnice → Poznámky!", "highlighter");
+                showToast("Citát uložený do Knižnice → Poznámky!", "highlighter");
             }
             persistAccountUserData();
             updateBadgesAndStats();
@@ -2410,8 +2247,7 @@ Každá Zaujímavosť musí mať presne 4 strany:
             const val = Number(rawVal);
             state.scaleValues[postId] = val;
             const post = state.posts.find(p => p.id === postId);
-            const pg = post?.pages?.find(p => p.interactive?.type === "scale");
-            const stops = pg?.interactive?.stops || [];
+            const stops = post?.interactive?.stops || [];
             let activeStop = stops[0] || { label: `${val}%`, desc: "" };
             for (const s of stops) {
                 if (val >= s.at) activeStop = s;
@@ -2423,7 +2259,7 @@ Každá Zaujímavosť musí mať presne 4 strany:
         };
 
         // =========================================================
-        // 8. RIGHT DOCK ACTIONS: MÚDRE, ULOŽIŤ, POZNÁMKA, POSLAŤ
+        // 7. RIGHT DOCK ACTIONS: MÚDRE, ULOŽIŤ, POZNÁMKA, POSLAŤ
         // =========================================================
         window.toggleLike = function(postId) {
             const idx = state.userData.likes.indexOf(postId);
@@ -2536,7 +2372,7 @@ Každá Zaujímavosť musí mať presne 4 strany:
         window.copyPostSummary = function() {
             const post = state.posts.find(p => p.id === state.activePostId);
             if (!post) return;
-            const text = `📖 SmarTok: ${post.title}\n\n${post.pages.map((p, i) => `${i + 1}. ${p.body}`).join('\n\n')}`;
+            const text = `📖 SmarTok: ${post.title}\n\n⚡ ${post.quickFact}\n\n${(post.p1Paragraphs || []).join('\n\n')}\n\n💡 ${post.takeaway}`;
             const ta = document.createElement('textarea');
             ta.value = text;
             document.body.appendChild(ta);
@@ -2547,7 +2383,7 @@ Každá Zaujímavosť musí mať presne 4 strany:
         };
 
         // =========================================================
-        // 9. KNIŽNICA & DORUČENÉ VIEWS
+        // 8. KNIŽNICA & DORUČENÉ VIEWS
         // =========================================================
         window.setLibrarySubtab = function(tab) {
             state.librarySubtab = tab;
@@ -2563,14 +2399,14 @@ Každá Zaujímavosť musí mať presne 4 strany:
             if (isSaved) {
                 const savedPosts = state.posts.filter(p => state.userData.saved.includes(p.id));
                 if (savedPosts.length === 0) {
-                    box.innerHTML = `<div class="p-8 rounded-3xl bg-[#131620] border border-white/[0.08] text-center text-xs text-slate-400">Zatiaľ nemáš uložené žiadne Zaujímavosti. Klikni na ikonu záložky vpravo od karty!</div>`;
+                    box.innerHTML = `<div class="p-8 rounded-3xl bg-[#131620] border border-white/[0.08] text-center text-sm text-slate-400">Zatiaľ nemáš uložené žiadne Zaujímavosti. Klikni na ikonu záložky vpravo od karty!</div>`;
                     return;
                 }
                 box.innerHTML = savedPosts.map(p => `
                     <div class="p-4 rounded-2xl bg-[#131620] border border-white/[0.08] flex items-center justify-between gap-3">
                         <div class="min-w-0">
-                            <span class="text-[11px] font-bold text-[#818CF8]">${p.emoji || '📖'} ${p.category}</span>
-                            <h4 class="font-bold text-sm text-white truncate mt-0.5">${p.title}</h4>
+                            <span class="text-xs font-bold text-[#818CF8]">${p.emoji || '📖'} ${p.category}</span>
+                            <h4 class="font-bold text-base text-white truncate mt-0.5">${p.title}</h4>
                         </div>
                         <button onclick="jumpToFeedPost('${p.id}')" class="shrink-0 px-3.5 py-2 rounded-xl bg-[#6366F1] text-white text-xs font-bold">Čítať</button>
                     </div>
@@ -2578,7 +2414,7 @@ Každá Zaujímavosť musí mať presne 4 strany:
             } else {
                 const entries = Object.entries(state.userData.notes);
                 if (entries.length === 0) {
-                    box.innerHTML = `<div class="p-8 rounded-3xl bg-[#131620] border border-white/[0.08] text-center text-xs text-slate-400">Zatiaľ nemáš žiadne vlastné poznámky ani podčiarknuté vety.</div>`;
+                    box.innerHTML = `<div class="p-8 rounded-3xl bg-[#131620] border border-white/[0.08] text-center text-sm text-slate-400">Zatiaľ nemáš žiadne vlastné poznámky ani podčiarknuté citáty.</div>`;
                     return;
                 }
                 box.innerHTML = entries.map(([postId, note]) => {
@@ -2588,11 +2424,11 @@ Každá Zaujímavosť musí mať presne 4 strany:
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-xs font-bold text-[#22D3EE] truncate">${post?.title || 'Uložená poznámka'}</span>
                                 <div class="flex items-center gap-2 shrink-0">
-                                    <button onclick="openNoteModal('${postId}')" class="text-[11px] text-slate-400 hover:text-white underline">Upraviť</button>
-                                    ${post ? `<button onclick="jumpToFeedPost('${postId}')" class="text-[11px] text-[#818CF8] font-bold">Otvoriť</button>` : ''}
+                                    <button onclick="openNoteModal('${postId}')" class="text-xs text-slate-400 hover:text-white underline">Upraviť</button>
+                                    ${post ? `<button onclick="jumpToFeedPost('${postId}')" class="text-xs text-[#818CF8] font-bold">Otvoriť</button>` : ''}
                                 </div>
                             </div>
-                            <p class="text-xs sm:text-sm text-slate-200 whitespace-pre-wrap">${note}</p>
+                            <p class="text-sm text-slate-200 whitespace-pre-wrap leading-relaxed">${note}</p>
                         </div>
                     `;
                 }).join('');
@@ -2608,15 +2444,15 @@ Každá Zaujímavosť musí mať presne 4 strany:
             if (!state.account) {
                 list.innerHTML = `
                     <div class="p-6 rounded-3xl bg-[#131620] border border-white/[0.08] text-center space-y-3">
-                        <p class="text-xs text-slate-400">Prihlás sa jedným klikom, aby si mohol prijímať a odosielať Zaujímavosti s priateľmi.</p>
-                        <button onclick="quickLoginDemo()" class="px-4 py-2 rounded-xl bg-[#6366F1] text-xs font-bold text-white">Rýchle prihlásenie (@citatel_sk)</button>
+                        <p class="text-sm text-slate-400">Prihlás sa jedným klikom, aby si mohol prijímať a odosielať Zaujímavosti s priateľmi.</p>
+                        <button onclick="quickLoginDemo()" class="px-4 py-2.5 rounded-xl bg-[#6366F1] text-xs font-bold text-white">Rýchle prihlásenie (@citatel_sk)</button>
                     </div>
                 `;
                 return;
             }
 
             if (state.inbox.length === 0) {
-                list.innerHTML = `<div class="p-8 rounded-3xl bg-[#131620] border border-white/[0.08] text-center text-xs text-slate-400">Zatiaľ nemáš žiadne doručené správy. Pošli zaujímavosť kamarátovi cez ikonu papierového lietadielka!</div>`;
+                list.innerHTML = `<div class="p-8 rounded-3xl bg-[#131620] border border-white/[0.08] text-center text-sm text-slate-400">Zatiaľ nemáš žiadne doručené správy. Pošli zaujímavosť kamarátovi cez ikonu papierového lietadielka!</div>`;
                 return;
             }
 
@@ -2625,11 +2461,11 @@ Každá Zaujímavosť musí mať presne 4 strany:
                 return `
                     <div class="p-4 rounded-2xl bg-[#131620] border ${isUnread ? 'border-[#22D3EE]/50' : 'border-white/[0.08]'} flex items-center justify-between gap-3">
                         <div class="min-w-0 space-y-1">
-                            <div class="flex items-center gap-2 text-[11px] text-slate-400">
+                            <div class="flex items-center gap-2 text-xs text-slate-400">
                                 ${isUnread ? '<span class="w-2 h-2 rounded-full bg-[#22D3EE]"></span>' : ''}
                                 <span>Od: <strong class="text-white">${m.senderHandle}</strong></span>
                             </div>
-                            <div class="font-bold text-sm text-white truncate">${m.postEmoji || '📖'} ${m.postTitle}</div>
+                            <div class="font-bold text-base text-white truncate">${m.postEmoji || '📖'} ${m.postTitle}</div>
                             <div class="text-xs italic text-slate-300 truncate">„${m.message}“</div>
                         </div>
                         <button onclick="openInboxPost('${m.id}', '${m.postId}')" class="shrink-0 px-3.5 py-2 rounded-xl bg-[#6366F1] text-white text-xs font-bold">Čítať</button>
@@ -2672,7 +2508,7 @@ Každá Zaujímavosť musí mať presne 4 strany:
         };
 
         // =========================================================
-        // 10. HELPERS & BADGES
+        // 9. HELPERS & BADGES
         // =========================================================
         function updateBadgesAndStats() {
             const savedCount = state.userData.saved.length;
